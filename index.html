@@ -92,6 +92,12 @@ input::placeholder,textarea::placeholder{color:#6e757c}
 @media (prefers-reduced-motion:reduce){.tb.spin svg{animation:none}}
 .updbar{position:fixed;top:calc(12px + var(--sat));left:50%;transform:translateX(-50%);z-index:35;display:flex;align-items:center;gap:12px;background:var(--paper);color:var(--ink);border-radius:14px;padding:8px 8px 8px 16px;font-size:14px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:92vw}
 .updbar[hidden]{display:none}
+.tb{position:relative}.tb .nd{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--y);box-shadow:0 0 0 2px var(--bg)}
+.updbar .x{background:none;border:0;color:var(--ink);opacity:.6;font-size:13px;padding:6px 8px}
+.news{position:fixed;inset:0;z-index:36;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:20px}
+.news[hidden]{display:none}
+.news .in{width:100%;max-width:440px;background:var(--card);border-radius:22px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.news ul{margin:10px 0 0;padding-left:20px}.news li{margin:6px 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
 .mob{display:none}
 @media(max-width:860px){
@@ -232,7 +238,7 @@ dl{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:0;font-size:
       <button class="btn block" type="button" data-act="hideConnect">Cancel</button>
       <div class="msg" id="connectMsg" role="status"></div>
     </form>
-    <p class="ver">Career Command Center · v1</p>
+    <p class="ver" id="verLock">Career Command Center</p>
   </div>
 </section>
 
@@ -254,7 +260,8 @@ dl{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:0;font-size:
 
 <div id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
 <div id="toast" role="status"></div>
-<div id="upd" class="updbar" hidden role="status">✨ A new version of Career Command Center is ready <button type="button" class="btn sm pri" data-act="doUpdate">Update now</button></div>
+<div id="upd" class="updbar" hidden role="status"><span>✨ <b>New version available</b> · tap Update to get it</span><button type="button" class="btn sm pri" data-act="doUpdate">Update now</button><button type="button" class="x" data-act="updLater" aria-label="Remind me later">Later</button></div>
+<div id="news" class="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsT"><div class="in" id="newsIn"></div></div>
 <input type="file" id="bkIn" accept=".json,application/json" hidden>
 <input type="file" id="imgIn" accept="image/*" hidden>
 
@@ -405,7 +412,7 @@ function render(){if(!S)return;const T=tracker(),K=summary(T),ol=openLeads().len
   else if(tab==='add'){tab='apps';openForm(null);render();return}
   for(const[k,val]of Object.entries(keep)){const i=document.getElementById(k);if(i){i.value=val;i.dataset.dirty='1'}}
 }
-function toolbar(big){return`<div class="tbar"><button type="button" class="tb" data-act="ask" aria-label="Ask Claude about my job search" title="Ask Claude">${svgI('ask')}</button><button type="button" class="tb${refreshing?' spin':''}" data-act="refresh" aria-label="Refresh: sync now and check for updates" title="Refresh">${svgI('refresh')}</button><button type="button" class="tb" data-act="tab" data-v="settings" aria-label="Security and settings" title="Security and settings">${svgI('settings')}</button>${big?'<button type="button" class="tb txt" data-act="lock">Lock</button>':`<button type="button" class="tb" data-act="lock" aria-label="Lock" title="Lock">${svgI('lock')}</button>`}</div>`}
+function toolbar(big){return`<div class="tbar"><button type="button" class="tb" data-act="ask" aria-label="Ask Claude about my job search" title="Ask Claude">${svgI('ask')}</button><button type="button" class="tb${refreshing?' spin':''}" data-act="refresh" aria-label="Refresh: sync now and check for updates" title="${pendingVer?'New version available: tap to update':'Refresh'}">${svgI('refresh')}${pendingVer?'<span class="nd" aria-hidden="true"></span>':''}</button><button type="button" class="tb" data-act="tab" data-v="settings" aria-label="Security and settings" title="Security and settings">${svgI('settings')}</button>${big?'<button type="button" class="tb txt" data-act="lock">Lock</button>':`<button type="button" class="tb" data-act="lock" aria-label="Lock" title="Lock">${svgI('lock')}</button>`}</div>`}
 function syncLine(){if(!syncCfg())return'Sync off · turn it on in Settings';const t=syncState.at?new Date(syncState.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
   return syncState.status==='ok'?`Synced ${t} · auto-refresh on`:syncState.status==='busy'?'Syncing…':syncState.status==='offline'?'Offline · will sync when you’re back online':syncLabel()+(syncState.msg?' · '+syncState.msg:'')}
 function viewHome(T,K,first){const wk=byWeek(),types=countBy(S.apps,'jobType',TYPES),st=countBy(S.apps,'status',STATUS),src=countBy(S.apps,'source',SOURCES);
@@ -466,7 +473,7 @@ function viewSettings(){const c=syncCfg();
      <button type="button" class="btn pri block" data-act="syncConnect">Turn on sync</button><div class="msg" id="skMsg" role="status"></div>`}</div>
    <div class="card"><div class="ch"><h2>Face ID / Touch ID</h2></div><p class="small">${vault.bio?'On for this device.':'Unlock with your face or fingerprint instead of typing your password.'}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${vault.bio?'<button type="button" class="btn" data-act="bioOff">Turn off</button>':'<button type="button" class="btn pri" data-act="bioSet">Turn on Face ID / Touch ID</button>'}</div><p class="small mute" style="margin-top:8px">${esc(bioNote||vault.bioTest||'')}</p></div>
-   <div class="card"><div class="ch"><h2>Security</h2></div><dl><dt>Encryption</dt><dd>AES-256-GCM. The key comes from your master password (PBKDF2, 600,000 rounds).</dd><dt>Saved where</dt><dd>${c?'Encrypted on this device, plus an encrypted copy in your private GitHub repository.':'Encrypted, on this device only.'}</dd><dt>Running as</dt><dd>${standalone()?'Installed app.':'Browser tab. Add it to your Home Screen or Dock so the data stays put.'}</dd><dt>Auto-lock</dt><dd>After 5 minutes idle, or 1 minute in the background.</dd></dl>
+   <div class="card"><div class="ch"><h2>Security</h2></div><dl><dt>Encryption</dt><dd>AES-256-GCM. The key comes from your master password (PBKDF2, 600,000 rounds).</dd><dt>Saved where</dt><dd>${c?'Encrypted on this device, plus an encrypted copy in your private GitHub repository.':'Encrypted, on this device only.'}</dd><dt>Running as</dt><dd>${standalone()?'Installed app.':'Browser tab. Add it to your Home Screen or Dock so the data stays put.'}</dd><dt>Auto-lock</dt><dd>After 5 minutes idle, or 1 minute in the background.</dd><dt>App version</dt><dd>${esc(APP_VERSION)} · ${pendingVer?'<b style="color:var(--y)">New version available</b> <button type="button" class="btn sm pri" data-act="doUpdate">Update now</button>':'<button type="button" class="btn sm" data-act="checkUpd">Check for updates</button> <button type="button" class="btn sm ghost" data-act="showNews">What’s new</button>'}</dd></dl>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn" data-act="backup">Download encrypted backup</button><button type="button" class="btn danger" data-act="wipe">Erase this device</button></div></div>
   </div>`}
 const standalone=()=>window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -523,6 +530,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(a==='askPick'){const q=ASKQ[+b.dataset.v][1],ta=$('#askQ');ta.value=q;ta.focus();$('#sheet').querySelectorAll('[data-act=askPick]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
   if(a==='askGo'||a==='askCopy'){const txt=askText();await copyText(txt);if(a==='askGo')window.open('https://claude.ai/new','_blank','noopener');closeSheet();toast(a==='askGo'?'Copied ✓ In Claude, tap the message box and paste.':'Copied ✓ Paste it into any Claude chat.');return}
   if(a==='refresh'){manualRefresh();return}
+  if(a==='updLater'){$('#upd').hidden=true;updSnooze=Date.now();toast('OK. It will update the next time the app locks.');return}
+  if(a==='checkUpd'){b.textContent='Checking…';const v=await checkUpdate(true);render();if(!v)toast('You’re on the latest version ✓');return}
+  if(a==='showNews'){showNews(true);return}
+  if(a==='newsOk'){closeNews();return}
   if(a==='doUpdate'){b.textContent='Updating…';pushOnHide();setTimeout(applyUpdate,300);return}
   if(a==='saveProfile'){S.profile.name=$('#pfName').value.trim();S.profile.since=$('#pfSince').value;await save();render();toast('Profile saved ✓');return}
   if(a==='pickAvatar'){pendingImg={kind:'avatar'};$('#imgIn').click();return}
@@ -602,8 +613,8 @@ function pushOnHide(){const cfg=syncCfg();if(!cfg||!DK||!vault.sync||!vault.sync
 /* ================= lock / unlock ================= */
 function show(which){for(const k of ['setup','unlock','connect'])$('#'+k+'Form').hidden=k!==which;$('#lock').style.display='grid';
   if(which==='unlock'){$('#bioBtn').hidden=!(vault&&vault.bio&&hasPK());const p=$('#pw');p.value='';setTimeout(()=>p.focus(),50)}}
-function lock(){pushOnHide();S=null;DK=null;closeSheet();$('#app').classList.remove('on');$('#view').innerHTML='';$('#upd').hidden=true;show(vault?'unlock':'setup');if(pendingVer)setTimeout(checkUpdate,400)}
-function enter(){$('#lock').style.display='none';$('#app').classList.add('on');tab='home';render();setSync(syncCfg()?'busy':'off');bump();if(syncCfg())syncNow('unlock');
+function lock(){pushOnHide();S=null;DK=null;closeSheet();$('#app').classList.remove('on');$('#view').innerHTML='';$('#upd').hidden=true;show(vault?'unlock':'setup');if(pendingVer)setTimeout(()=>checkUpdate(),400)}
+function enter(){$('#lock').style.display='none';$('#app').classList.add('on');tab='home';render();setTimeout(()=>{if(S)showNews(false)},700);if(pendingVer)$('#upd').hidden=false;setSync(syncCfg()?'busy':'off');bump();if(syncCfg())syncNow('unlock');
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
 const busy=(el,t)=>{el.className='msg';el.textContent=t};const fail=(el,t)=>{el.className='msg err';el.textContent=t};
 $('#setupForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#setupMsg'),a=$('#pw1').value,b=$('#pw2').value;
@@ -654,25 +665,37 @@ function openAsk(){$('#sheetIn').innerHTML=`<div class="ch"><h2>💬 Ask Claude<
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
 
 /* ================= refresh + auto-update ================= */
-const APP_VERSION='2026-11-29.2';
-let refreshing=false,pendingVer=null,needRender=false;
+const APP_VERSION='2026-11-29.3';
+const WHATS_NEW=[
+ ['2026-11-29.3',['🔔 Update alerts: a banner tells you when a new version is ready, and a yellow dot appears on the 🔄 button.','✨ After an update, this “What’s new” note shows you what changed.','🛡️ Settings shows your app version, with a “Check for updates” button.']],
+ ['2026-11-29.2',['💬 Ask Claude, 🔄 Refresh, 🛡️ Security and 🔒 Lock buttons at the top right.','⚡ Auto-refresh: changes upload in under a second, and the app checks for updates from your other device every 45 seconds.','🤝 Typing is never interrupted by a refresh.']]];
+let refreshing=false,pendingVer=null,needRender=false,updSnooze=0;
+function seenVer(){try{return localStorage.getItem('ccc.seenVer')||''}catch(e){return''}}
+function showNews(force){const prev=seenVer();if(!force&&prev===APP_VERSION)return;
+  const items=WHATS_NEW.filter(([v])=>force?v===APP_VERSION:(!prev||v>prev));if(!items.length){try{localStorage.setItem('ccc.seenVer',APP_VERSION)}catch(e){}return}
+  $('#newsIn').innerHTML=`<h2 id="newsT" style="font-size:20px">✨ ${force?'What’s new':'Updated to the latest version'}</h2><p class="small mute" style="margin:4px 0 0">Version ${esc(APP_VERSION)}</p>${items.map(([v,l])=>`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}<button type="button" class="btn pri block" data-act="newsOk">Got it</button>`;
+  $('#news').hidden=false}
+function closeNews(){$('#news').hidden=true;try{localStorage.setItem('ccc.seenVer',APP_VERSION)}catch(e){}}
+$('#news').addEventListener('click',e=>{if(e.target.id==='news')closeNews()});
+$('#verLock').textContent='Career Command Center · version '+APP_VERSION+(seenVer()&&seenVer()!==APP_VERSION?' · ✨ just updated':'');
 const sigOf=()=>S?JSON.stringify([S.updated,S.leadsUpdated,S.apps.length,S.leads.length,Object.keys(S.leadState||{}).length,(S.logos||[]).length,S.profile.avatar.length]):'';
 function softRender(){const a=document.activeElement;if(a&&a.closest&&a.closest('#view')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){needRender=true;return}render()}
 document.addEventListener('focusout',()=>{if(needRender){needRender=false;setTimeout(()=>{if(S)softRender()},60)}});
 async function latestVersion(){try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const m=(await r.text()).match(/APP_VERSION='([^']+)'/);return m?m[1]:null}catch(e){return null}}
 async function applyUpdate(){try{if(window.caches){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.update().catch(()=>{})}}catch(e){}location.replace(location.pathname+'?u='+Date.now())}
-async function checkUpdate(){const v=await latestVersion();if(!v||v===APP_VERSION)return null;pendingVer=v;
+async function checkUpdate(manual){const v=await latestVersion();if(!v||v===APP_VERSION)return null;const fresh=pendingVer!==v;pendingVer=v;
   if(!S){if(['#pw','#pw1','#pw2','#ckTok'].some(q=>$(q)&&$(q).value))return v;let t='';try{t=sessionStorage.getItem('ccc.upd')||''}catch(e){}if(t!==v){try{sessionStorage.setItem('ccc.upd',v)}catch(e){}applyUpdate()}return v}
-  $('#upd').hidden=false;return v}
+  if(manual||fresh||Date.now()-updSnooze>2*3600e3){$('#upd').hidden=false;if(fresh)render()}return v}
 async function manualRefresh(){if(refreshing)return;refreshing=true;render();
   try{const v=await latestVersion();if(v&&v!==APP_VERSION){toast('Updating to the latest version… unlock again with Face ID.');pushOnHide();setTimeout(applyUpdate,900);return}
     if(syncCfg()){while(syncing)await new Promise(r=>setTimeout(r,200));await syncNow('manual')}}
   finally{refreshing=false}
   if(S){render();toast(!syncCfg()?'Refreshed ✓ Turn on sync in Settings to keep your devices in step.':syncState.status==='ok'?'Refreshed ✓ Everything is up to date.':'Refresh: '+(syncState.msg||syncLabel()))}}
 setInterval(()=>{if(S&&syncCfg()&&!document.hidden&&navigator.onLine!==false&&!syncing)syncNow('poll')},45*1000);
-setInterval(checkUpdate,30*60*1000);
+setInterval(()=>checkUpdate(),10*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 checkUpdate();
+setInterval(()=>{if(S&&pendingVer&&!document.hidden&&$('#upd').hidden&&Date.now()-updSnooze>2*3600e3)$('#upd').hidden=false},60*1000);
 
 /* start */
 if(!vault||!vault.pw)show('setup');else show('unlock');
