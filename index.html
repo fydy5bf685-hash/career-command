@@ -79,9 +79,25 @@ input::placeholder,textarea::placeholder{color:#6e757c}
 .top .t b{display:block;font-size:15px}
 .top .t span{font-size:12px;color:var(--mut)}
 .top .t span.otw{color:var(--g)}
-#view{padding:28px 28px 40px;max-width:1320px}
+#view{padding:14px 28px 40px;max-width:1320px}
+.dtop{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:12px;padding:16px 28px 10px;max-width:1320px;background:var(--bg);border-bottom:1px solid transparent}
+.dsync{margin-right:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut)}
+.tbar{display:flex;gap:10px;align-items:center;flex:none}
+.tb{width:48px;height:48px;border-radius:14px;border:0;background:rgba(59,120,255,.16);color:#8fb0ff;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.tb:hover{background:rgba(59,120,255,.28)}
+.tb svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tb.txt{width:auto;padding:0 20px;font-weight:700;font-size:16px}
+.tb.spin svg{animation:ccspin .9s linear infinite}
+@keyframes ccspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.tb.spin svg{animation:none}}
+.updbar{position:fixed;top:calc(12px + var(--sat));left:50%;transform:translateX(-50%);z-index:35;display:flex;align-items:center;gap:12px;background:var(--paper);color:var(--ink);border-radius:14px;padding:8px 8px 8px 16px;font-size:14px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:92vw}
+.updbar[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
 .mob{display:none}
 @media(max-width:860px){
+  .dtop{display:none}
+  .top .tbar{gap:6px}.top .tb{width:40px;height:40px;border-radius:12px}.top .tb svg{width:21px;height:21px}
+  .top .t b,.top .t>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .side{display:none}
   .main{margin-left:0}
   .top{display:flex}
@@ -229,6 +245,7 @@ dl{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:0;font-size:
     <div class="syncline"><span class="sdot" id="syncDot"></span><span id="syncTxt">Sync off</span></div>
   </aside>
   <div class="main">
+    <div class="dtop" id="dTop"></div>
     <header class="top" id="topBar"></header>
     <main id="view"></main>
   </div>
@@ -237,6 +254,7 @@ dl{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:0;font-size:
 
 <div id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
 <div id="toast" role="status"></div>
+<div id="upd" class="updbar" hidden role="status">✨ A new version of Career Command Center is ready <button type="button" class="btn sm pri" data-act="doUpdate">Update now</button></div>
 <input type="file" id="bkIn" accept=".json,application/json" hidden>
 <input type="file" id="imgIn" accept="image/*" hidden>
 
@@ -269,6 +287,7 @@ const stColor=s=>({Applied:C.b,Screening:C.y,Interviewing:C.p,Offer:C.g,Rejected
 const COACH=['You built Ring’s camera rigs from scratch with no blueprint. You can build this next chapter the same way.','Every application is a rep. The offer comes from the reps you don’t skip.','A rejection is still a reply. It means you’re in the game.','Most people never follow up. Do it, and you’re already ahead of them.','You saved Ring about $35K in year one and took Smart Eyewear’s usable data from 35% to 95%+. Lead with that.','Small, steady progress beats a perfect plan. Send one more today.','You’ve led crews, trained teams and finished ahead of deadline. Employers are looking for exactly that.','Rest counts too. A clear head interviews better than a tired one.'];
 const BADGE=[['#16b386','#fff'],['#3b78ff','#fff'],['#f24b3a','#fff'],['#f5a524','#1d1f23'],['#9b7bff','#fff'],['#f4f5f3','#1d1f23']];
 const IC={home:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',leads:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',apps:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9h8M8 13h8M8 17h5"/>',add:'<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',settings:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
+IC.ask='<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/>';IC.refresh='<path d="M20 11a8 8 0 0 0-14.9-3.8M4 4v4h4M4 13a8 8 0 0 0 14.9 3.8M20 20v-4h-4"/>';
 const svgI=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 
 /* ================= storage + crypto (same design as Penny) ================= */
@@ -375,7 +394,8 @@ function render(){if(!S)return;const T=tracker(),K=summary(T),ol=openLeads().len
   const nav=[['home','Overview'],['leads','Job leads',ol,'b'],['apps','Applications',K.sent,''],['add','Add application'],['settings','Settings']];
   $('#navSide').innerHTML=nav.map(([k,l,c,cl])=>`<button type="button" class="navb" data-act="tab" data-v="${k}" aria-current="${tab===k}">${svgI(k)}<span>${l}</span>${c!=null?`<span class="cnt ${cl||''}">${c}</span>`:''}</button>`).join('')+(K.followups?`<button type="button" class="navb" data-act="dueFilter">${svgI('lock').replace(IC.lock,'<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5"/>')}<span>Follow-ups due</span><span class="cnt r">${K.followups}</span></button>`:'');
   $('#miniCard').innerHTML=`<h3>My search</h3>${chRing(K.rate)}<div class="st"><div>Applications sent<b>${K.sent}</b></div><div>Search day<b>${searchDay()||'—'}</b></div></div>`;
-  $('#topBar').innerHTML=`<img class="av" src="${esc(avatar())}" alt=""><div class="t"><b>${esc(S.profile.name||'Career Command Center')}</b><span><span class="otw">● Open to work</span>${S.profile.since?' · since '+esc(fS(S.profile.since)):''}</span></div><button type="button" class="btn sm" data-act="lock" aria-label="Lock">${svgI('lock').replace('<svg','<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"')}</button>`;
+  $('#topBar').innerHTML=`<img class="av" src="${esc(avatar())}" alt=""><div class="t"><b>${esc(S.profile.name||'Career Command Center')}</b><span><span class="otw">● Open to work</span>${S.profile.since?' · since '+esc(fS(S.profile.since)):''}</span></div>${toolbar(false)}`;
+  $('#dTop').innerHTML=`<div class="dsync"><span class="sdot ${esc(syncState.status)}"></span><span id="dSync">${esc(syncLine())}</span></div>${toolbar(true)}`;
   $('#navMob').innerHTML=nav.map(([k,l,c,cl])=>`<button type="button" data-act="tab" data-v="${k}" aria-current="${tab===k}">${svgI(k)}${k==='leads'&&ol?`<span class="dotc">${ol}</span>`:''}${k==='apps'&&K.followups?`<span class="dotc r">${K.followups}</span>`:''}<span>${l==='Add application'?'Add':l==='Applications'?'Applied':l}</span></button>`).join('');
   const v=$('#view');const keep={};v.querySelectorAll('input[id]').forEach(i=>{if(i.type!=='file'&&i.value&&i.dataset.dirty)keep[i.id]=i.value});
   if(tab==='home')v.innerHTML=viewHome(T,K,first);
@@ -385,6 +405,9 @@ function render(){if(!S)return;const T=tracker(),K=summary(T),ol=openLeads().len
   else if(tab==='add'){tab='apps';openForm(null);render();return}
   for(const[k,val]of Object.entries(keep)){const i=document.getElementById(k);if(i){i.value=val;i.dataset.dirty='1'}}
 }
+function toolbar(big){return`<div class="tbar"><button type="button" class="tb" data-act="ask" aria-label="Ask Claude about my job search" title="Ask Claude">${svgI('ask')}</button><button type="button" class="tb${refreshing?' spin':''}" data-act="refresh" aria-label="Refresh: sync now and check for updates" title="Refresh">${svgI('refresh')}</button><button type="button" class="tb" data-act="tab" data-v="settings" aria-label="Security and settings" title="Security and settings">${svgI('settings')}</button>${big?'<button type="button" class="tb txt" data-act="lock">Lock</button>':`<button type="button" class="tb" data-act="lock" aria-label="Lock" title="Lock">${svgI('lock')}</button>`}</div>`}
+function syncLine(){if(!syncCfg())return'Sync off · turn it on in Settings';const t=syncState.at?new Date(syncState.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
+  return syncState.status==='ok'?`Synced ${t} · auto-refresh on`:syncState.status==='busy'?'Syncing…':syncState.status==='offline'?'Offline · will sync when you’re back online':syncLabel()+(syncState.msg?' · '+syncState.msg:'')}
 function viewHome(T,K,first){const wk=byWeek(),types=countBy(S.apps,'jobType',TYPES),st=countBy(S.apps,'status',STATUS),src=countBy(S.apps,'source',SOURCES);
   const open=T.filter(a=>!CLOSED.includes(a.status)).sort((a,b)=>(b.due-a.due)||String(a.dateApplied).localeCompare(String(b.dateApplied))).slice(0,3);
   const latest=T.slice().sort((a,b)=>String(b.dateApplied).localeCompare(String(a.dateApplied)))[0];
@@ -496,6 +519,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(a==='delApp'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='Delete'}},4000);return}
     S.apps=S.apps.filter(x=>x.id!==id);S.del=(S.del||[]).concat(id).slice(-1000);closeSheet();await save();render();toast('Deleted.');return}
   if(a==='lock'){lock();return}
+  if(a==='ask'){openAsk();return}
+  if(a==='askPick'){const q=ASKQ[+b.dataset.v][1],ta=$('#askQ');ta.value=q;ta.focus();$('#sheet').querySelectorAll('[data-act=askPick]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  if(a==='askGo'||a==='askCopy'){const txt=askText();await copyText(txt);if(a==='askGo')window.open('https://claude.ai/new','_blank','noopener');closeSheet();toast(a==='askGo'?'Copied ✓ In Claude, tap the message box and paste.':'Copied ✓ Paste it into any Claude chat.');return}
+  if(a==='refresh'){manualRefresh();return}
+  if(a==='doUpdate'){b.textContent='Updating…';pushOnHide();setTimeout(applyUpdate,300);return}
   if(a==='saveProfile'){S.profile.name=$('#pfName').value.trim();S.profile.since=$('#pfSince').value;await save();render();toast('Profile saved ✓');return}
   if(a==='pickAvatar'){pendingImg={kind:'avatar'};$('#imgIn').click();return}
   if(a==='pickLogo'){const k=$('#lgKey').value.trim();if(!k){$('#lgKey').focus();toast('Type the company name first.');return}pendingImg={kind:'logo',key:k.toLowerCase()};$('#imgIn').click();return}
@@ -530,7 +558,7 @@ const FILE='vault.json';
 let syncState={status:'off',msg:''},pushTimer=null,syncing=false,syncAgain=false,lastRemote=null;
 const syncCfg=()=>S&&S.sync&&S.sync.token?{token:S.sync.token,owner:S.sync.owner||OWNER_GUESS,repo:S.sync.repo||'career-command-data'}:null;
 const syncLabel=()=>({ok:'Synced',busy:'Syncing…',err:'Sync problem',offline:'Offline',mismatch:'Needs attention',off:syncCfg()?'Waiting':'Off'})[syncState.status]||'Off';
-function setSync(status,msg){syncState={status,msg:msg||'',at:status==='ok'?Date.now():syncState.at};const d=$('#syncDot');if(d)d.className='sdot '+status;const t=$('#syncTxt');if(t)t.textContent=syncLabel()+(status==='ok'&&syncState.at?' · '+new Date(syncState.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'');const bd=$('#syncBadge');if(bd)bd.textContent=syncLabel()}
+function setSync(status,msg){syncState={status,msg:msg||'',at:status==='ok'?Date.now():syncState.at};const d=$('#syncDot');if(d)d.className='sdot '+status;const t=$('#syncTxt');if(t)t.textContent=syncLabel()+(status==='ok'&&syncState.at?' · '+new Date(syncState.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'');const bd=$('#syncBadge');if(bd)bd.textContent=syncLabel();const ds=$('#dSync');if(ds){ds.textContent=syncLine();const dd=ds.previousElementSibling;if(dd)dd.className='sdot '+status}}
 function syncErr(r){const e=new Error(r.status===401?'GitHub rejected the access key. It may have expired. Make a new one and paste it here.':r.status===403?'GitHub refused access. Check the key has “Contents: Read and write” for career-command-data.':r.status===404?'Can’t find the career-command-data repository with this key. Check the key was given access to it.':'GitHub error '+r.status+'. Will retry.');e.code=r.status;return e}
 async function ghApi(cfg,method,path,body,keepalive){return fetch('https://api.github.com/repos/'+encodeURIComponent(cfg.owner)+'/'+encodeURIComponent(cfg.repo)+path,{method,cache:'no-store',keepalive:!!keepalive,headers:Object.assign({'Authorization':'Bearer '+cfg.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined})}
 async function getJson(cfg,name){const r=await ghApi(cfg,'GET','/contents/'+name+'?ref=main&t='+Date.now(),null);if(r.status===404)return null;if(!r.ok)throw syncErr(r);const j=await r.json();
@@ -552,9 +580,8 @@ async function pullExtras(cfg){
   if(!S.seeded){try{const sd=await getJson(cfg,'seed.json');if(sd&&sd.obj&&sd.obj.app==='career-command'){const o=sd.obj,have=new Set(S.apps.map(a=>a.id));
     for(const a of o.apps||[])if(a&&a.id&&!have.has(a.id)&&!(S.del||[]).includes(a.id))S.apps.push(a);
     if(o.profile){if(!S.profile.name)S.profile.name=o.profile.name||'';if(!S.profile.since)S.profile.since=o.profile.since||'';if(!S.profile.avatar)S.profile.avatar=o.profile.avatar||''}
-    if(!(S.logos||[]).length&&Array.isArray(o.logos))S.logos=o.logos;S.seeded=true;await save()}else if(sd===null){S.seeded=true;await saveLocal(false)}}catch(e){}}
-  render()}
-async function syncNow(why){const cfg=syncCfg();if(!cfg||!DK)return;if(syncing){syncAgain=true;return}syncing=true;clearTimeout(pushTimer);setSync('busy');
+    if(!(S.logos||[]).length&&Array.isArray(o.logos))S.logos=o.logos;S.seeded=true;await save()}else if(sd===null){S.seeded=true;await saveLocal(false)}}catch(e){}}}
+async function syncNow(why){const cfg=syncCfg();if(!cfg||!DK)return;if(syncing){syncAgain=true;return}syncing=true;clearTimeout(pushTimer);const sig0=sigOf();setSync('busy');
   try{for(let attempt=0;attempt<3;attempt++){
     const vs=vault.sync||(vault.sync={});const g=await remoteGet(cfg);lastRemote=g;
     if(g.none){const p=await remotePut(cfg,packRemote(),null);if(p.conflict)continue;Object.assign(vs,{sha:p.sha,dirty:false});writeVault(vault);break}
@@ -565,17 +592,17 @@ async function syncNow(why){const cfg=syncCfg();if(!cfg||!DK)return;if(syncing){
       writeVault(vault);break}
     if(vs.dirty){const p=await remotePut(cfg,packRemote(),g.sha);if(p.conflict)continue;Object.assign(vs,{sha:p.sha,dirty:false});writeVault(vault)}
     break}
-    setSync(vault.sync&&vault.sync.dirty?'busy':'ok');await pullExtras(cfg)}
+    setSync(vault.sync&&vault.sync.dirty?'busy':'ok');await pullExtras(cfg);if(S&&sigOf()!==sig0)softRender()}
   catch(e){setSync(e instanceof TypeError||navigator.onLine===false?'offline':'err',e instanceof TypeError?'No connection right now. Changes are saved on this device and will sync when you’re back online.':e.message)}
   finally{syncing=false;if(syncAgain){syncAgain=false;setTimeout(()=>syncNow('again'),300)}}}
-function schedulePush(){if(!syncCfg())return;clearTimeout(pushTimer);setSync('busy');pushTimer=setTimeout(()=>syncNow('push'),1500)}
+function schedulePush(){if(!syncCfg())return;clearTimeout(pushTimer);setSync('busy');pushTimer=setTimeout(()=>syncNow('push'),700)}
 function pushOnHide(){const cfg=syncCfg();if(!cfg||!DK||!vault.sync||!vault.sync.dirty||syncing||!vault.sync.sha)return;clearTimeout(pushTimer);
   remotePut(cfg,packRemote(),vault.sync.sha,true).then(p=>{if(p&&p.sha){Object.assign(vault.sync,{sha:p.sha,dirty:false});writeVault(vault)}}).catch(()=>{})}
 
 /* ================= lock / unlock ================= */
 function show(which){for(const k of ['setup','unlock','connect'])$('#'+k+'Form').hidden=k!==which;$('#lock').style.display='grid';
   if(which==='unlock'){$('#bioBtn').hidden=!(vault&&vault.bio&&hasPK());const p=$('#pw');p.value='';setTimeout(()=>p.focus(),50)}}
-function lock(){pushOnHide();S=null;DK=null;closeSheet();$('#app').classList.remove('on');$('#view').innerHTML='';show(vault?'unlock':'setup')}
+function lock(){pushOnHide();S=null;DK=null;closeSheet();$('#app').classList.remove('on');$('#view').innerHTML='';$('#upd').hidden=true;show(vault?'unlock':'setup');if(pendingVer)setTimeout(checkUpdate,400)}
 function enter(){$('#lock').style.display='none';$('#app').classList.add('on');tab='home';render();setSync(syncCfg()?'busy':'off');bump();if(syncCfg())syncNow('unlock');
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
 const busy=(el,t)=>{el.className='msg';el.textContent=t};const fail=(el,t)=>{el.className='msg err';el.textContent=t};
@@ -602,6 +629,50 @@ let idleT,bgT;function bump(){clearTimeout(idleT);if(S)idleT=setTimeout(lock,IDL
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pushOnHide();clearTimeout(bgT);if(S)bgT=setTimeout(lock,BG)}else{clearTimeout(bgT);if(S&&syncCfg())syncNow('visible')}});
 addEventListener('pagehide',pushOnHide);
 addEventListener('online',()=>{if(S&&syncCfg())syncNow('online')});
+
+/* ================= ask Claude ================= */
+const ASKQ=[['This week','What should I focus on in my job search this week?'],['Follow-ups','Help me write short, friendly follow-up emails for my applications that are due for a follow-up.'],['Best lead','Which of my saved leads should I apply to first, and how should I tailor my resume for it?'],['Interview prep','Help me prepare for an interview for one of my active applications. Ask me which one first.'],['Pep talk','I’m feeling stuck. Give me an encouraging, practical plan for the next 3 days.']];
+function askSnapshot(){const T=tracker(),K=summary(T),L=[];
+  L.push(`JOB SEARCH SNAPSHOT · ${fD(iso(today0()))}`);
+  if(S.profile.since)L.push(`Searching since ${fD(S.profile.since)} (day ${searchDay()}), after being laid off from Amazon, where I was a Data Collection Lead (L4).`);
+  L.push(`Applications: ${K.sent} sent, ${K.heard} heard back (${K.rate}%), ${K.interviews} interviewing, ${K.offers} offers, ${K.rejected} rejected, ${K.waiting} still waiting. ${K.followups} due for a follow-up.`);
+  if(T.length){L.push('','APPLICATIONS');T.slice().sort((a,b)=>String(b.dateApplied).localeCompare(String(a.dateApplied))).forEach(a=>L.push(`- ${a.company}: ${a.role} · ${a.status} · applied ${fS(a.dateApplied)}${a.days!=null&&a.days>=0?' ('+ago(a.days)+')':''}${a.jobType?' · '+a.jobType:''}${a.location?' · '+a.location:''}${a.due?' · FOLLOW-UP DUE':''}`))}
+  const sv=S.leads.filter(l=>leadSt(l.id).saved&&leadSt(l.id).status!=='applied');
+  if(sv.length){L.push('','SAVED JOB LEADS (not applied yet)');sv.forEach(l=>L.push(`- ${l.title} · ${l.company} · ${l.location||''}${l.pay?' · '+l.pay:''}${l.deadline?' · closes '+fS(l.deadline):''}${safeUrl(l.link)?' · '+l.link:''}`))}
+  const tp=S.leads.find(l=>l.topPick&&leadSt(l.id).status!=='applied');if(tp)L.push('',`TODAY’S TOP PICK: ${tp.title} · ${tp.company} · ${tp.location||''}${safeUrl(tp.link)?' · '+tp.link:''}`);
+  return L.join('\n')}
+function askText(){const q=($('#askQ')&&$('#askQ').value.trim())||ASKQ[0][1];const nm=(S.profile.name||'').split(' ')[0];
+  return`I${nm?'’m '+nm+' and I':''} use a private job search app called Career Command Center. Here’s where my search stands. Please be my recruiter and career coach: be encouraging, specific and practical.\n\n${$('#askSnap')?$('#askSnap').value:askSnapshot()}\n\nMy question: ${q}`}
+function openAsk(){$('#sheetIn').innerHTML=`<div class="ch"><h2>💬 Ask Claude</h2><button type="button" class="btn sm ghost" data-act="closeSheet">Close</button></div>
+  <p class="small mute">Pick a question or type your own. The app copies a snapshot of your search, then opens Claude. Paste it there.</p>
+  <div class="chips">${ASKQ.map(([l],i)=>`<button type="button" class="seg" data-act="askPick" data-v="${i}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>
+  <label for="askQ">Your question</label><textarea id="askQ" rows="2" placeholder="ex. How should I follow up with the Amazon hiring manager?"></textarea>
+  <details style="margin-top:10px"><summary class="small mute">What gets shared (you can edit it)</summary><textarea id="askSnap" rows="10" spellcheck="false" style="font-size:13px">${esc(askSnapshot())}</textarea></details>
+  <p class="tiny mute" style="margin-top:10px">🔒 No notes, passwords or keys are included. Nothing leaves the app until you paste it.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn pri" data-act="askGo">Copy &amp; open Claude</button><button type="button" class="btn" data-act="askCopy">Copy only</button></div>`;
+  $('#sheet').classList.add('on')}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
+
+/* ================= refresh + auto-update ================= */
+const APP_VERSION='2026-11-29.2';
+let refreshing=false,pendingVer=null,needRender=false;
+const sigOf=()=>S?JSON.stringify([S.updated,S.leadsUpdated,S.apps.length,S.leads.length,Object.keys(S.leadState||{}).length,(S.logos||[]).length,S.profile.avatar.length]):'';
+function softRender(){const a=document.activeElement;if(a&&a.closest&&a.closest('#view')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){needRender=true;return}render()}
+document.addEventListener('focusout',()=>{if(needRender){needRender=false;setTimeout(()=>{if(S)softRender()},60)}});
+async function latestVersion(){try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const m=(await r.text()).match(/APP_VERSION='([^']+)'/);return m?m[1]:null}catch(e){return null}}
+async function applyUpdate(){try{if(window.caches){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.update().catch(()=>{})}}catch(e){}location.replace(location.pathname+'?u='+Date.now())}
+async function checkUpdate(){const v=await latestVersion();if(!v||v===APP_VERSION)return null;pendingVer=v;
+  if(!S){if(['#pw','#pw1','#pw2','#ckTok'].some(q=>$(q)&&$(q).value))return v;let t='';try{t=sessionStorage.getItem('ccc.upd')||''}catch(e){}if(t!==v){try{sessionStorage.setItem('ccc.upd',v)}catch(e){}applyUpdate()}return v}
+  $('#upd').hidden=false;return v}
+async function manualRefresh(){if(refreshing)return;refreshing=true;render();
+  try{const v=await latestVersion();if(v&&v!==APP_VERSION){toast('Updating to the latest version… unlock again with Face ID.');pushOnHide();setTimeout(applyUpdate,900);return}
+    if(syncCfg()){while(syncing)await new Promise(r=>setTimeout(r,200));await syncNow('manual')}}
+  finally{refreshing=false}
+  if(S){render();toast(!syncCfg()?'Refreshed ✓ Turn on sync in Settings to keep your devices in step.':syncState.status==='ok'?'Refreshed ✓ Everything is up to date.':'Refresh: '+(syncState.msg||syncLabel()))}}
+setInterval(()=>{if(S&&syncCfg()&&!document.hidden&&navigator.onLine!==false&&!syncing)syncNow('poll')},45*1000);
+setInterval(checkUpdate,30*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+checkUpdate();
 
 /* start */
 if(!vault||!vault.pw)show('setup');else show('unlock');
