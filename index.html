@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Career Command Center</title>
+<meta name="theme-color" content="#1d1f23">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Career HQ">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#1d1f23;--side:#24272c;--card:#2a2d32;--soft:rgba(242,243,245,.08);--line:#363a40;--fg:#f2f3f5;--mut:#a1a7ad;--g:#16b386;--b:#3b78ff;--r:#f24b3a;--y:#f5a524;--p:#9b7bff;--paper:#f4f5f3;--ink:#1d1f23;--rad:20px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.mute{color:var(--mut)}.small{font-size:13px}.tiny{font-size:12px}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
+/* lock screen */
+#lock{position:fixed;inset:0;display:grid;place-items:center;padding:calc(24px + var(--sat)) 20px calc(24px + var(--sab));background:radial-gradient(120% 70% at 50% 0%,#18305a 0%,#0d1a33 45%,#090f1c 100%);overflow:auto;z-index:20}
+.door{width:100%;max-width:380px;text-align:center}
+.door img.mark{width:104px;height:104px;border-radius:24px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.door h1{font-size:26px;margin:14px 0 4px}
+.door form{text-align:left;background:rgba(42,45,50,.85);border:1px solid var(--line);border-radius:22px;padding:20px;margin-top:18px}
+.door h2{font-size:18px;margin-bottom:6px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px;font-weight:500}
+input,select,textarea{width:100%;background:#1b1d21;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;min-height:44px}
+textarea{min-height:80px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#6e757c}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;border:0;background:var(--soft);color:var(--fg);font-weight:500;text-decoration:none;white-space:nowrap}
+.btn:hover{background:rgba(242,243,245,.14)}
+.btn.pri{background:var(--g);color:#fff;font-weight:600}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.white{background:var(--paper);color:var(--ink)}
+.btn.sm{min-height:34px;padding:6px 13px;font-size:13px}
+.btn.ghost{background:transparent}
+.btn.danger{color:#ff7b70}
+.btn.block{width:100%;margin-top:14px}
+.linkbtn{background:none;border:0;padding:0;color:var(--g);text-decoration:underline;font-size:14px}
+.msg{min-height:20px;font-size:13px;margin-top:10px}.msg.err{color:#ff7b70}.msg.ok{color:var(--g)}
+.ver{font-size:11px;color:#6e757c;margin-top:16px}
+/* app shell */
+#app{display:none}
+#app.on{display:block}
+.side{position:fixed;top:0;left:0;bottom:0;width:240px;background:var(--side);border-right:1px solid var(--line);padding:calc(20px + var(--sat)) 16px 16px;display:flex;flex-direction:column;gap:2px;overflow:hidden;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;line-height:1.2;padding:0 8px 14px}
+.brand img{width:34px;height:34px;border-radius:9px}
+.me{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:4px 8px 16px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.me .av{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid var(--g);box-shadow:0 0 0 6px rgba(22,179,134,.16);background:#333}
+.me .nm{font-size:17px;font-weight:600}
+.me .sub{font-size:12.5px;color:var(--mut)}
+.otw{color:var(--g);font-weight:600}
+.navb{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-radius:12px;padding:10px 12px;font-size:14.5px;color:var(--fg)}
+.navb:hover{background:var(--soft)}
+.navb[aria-current=true]{background:var(--g);color:#fff}
+.navb svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cnt{margin-left:auto;min-width:20px;height:20px;border-radius:6px;background:var(--g);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+.cnt.r{background:var(--r)}.cnt.b{background:var(--b)}
+.navb[aria-current=true] .cnt{background:rgba(255,255,255,.25)}
+.mini{margin-top:auto;background:var(--soft);border-radius:18px;padding:14px;display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center}
+.mini h3{font-size:14px;grid-column:1/-1}
+.mini .st{font-size:11px;color:var(--mut);display:flex;flex-direction:column;gap:8px}
+.mini .st b{display:block;font-size:16px;color:var(--fg)}
+.syncline{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);padding:8px 8px 0}
+.sdot{width:8px;height:8px;border-radius:50%;background:#6e757c;flex:none}
+.sdot.ok{background:var(--g)}.sdot.busy{background:var(--y)}.sdot.err,.sdot.mismatch{background:var(--r)}.sdot.offline{background:var(--b)}
+.main{margin-left:240px;min-height:100vh}
+.top{position:sticky;top:0;z-index:4;display:none;align-items:center;gap:10px;padding:calc(10px + var(--sat)) 16px 10px;background:rgba(29,31,35,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top img.av{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--g)}
+.top .t{flex:1;min-width:0}
+.top .t b{display:block;font-size:15px}
+.top .t span{font-size:12px;color:var(--mut)}
+.top .t span.otw{color:var(--g)}
+#view{padding:28px 28px 40px;max-width:1320px}
+.mob{display:none}
+@media(max-width:860px){
+  .side{display:none}
+  .main{margin-left:0}
+  .top{display:flex}
+  #view{padding:16px 14px calc(96px + var(--sab))}
+  .mob{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(36,39,44,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--sab))}
+  .mob button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:var(--mut);font-size:10.5px;padding:6px 2px;border-radius:12px;position:relative}
+  .mob button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .mob button[aria-current=true]{color:var(--g)}
+  .mob .dotc{position:absolute;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:var(--b);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
+  .mob .dotc.r{background:var(--r)}
+}
+/* content */
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:18px}
+.head h1{font-size:32px;font-weight:500}
+.head p{margin:6px 0 0;color:var(--mut);max-width:64ch}
+.head p b{color:var(--fg)}
+@media(max-width:860px){.head h1{font-size:24px}}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.span2{grid-column:span 2}.tall{grid-row:span 2}
+@media(max-width:1180px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tall{grid-row:auto}}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}.span2{grid-column:auto}}
+.card{background:var(--card);border-radius:var(--rad);padding:20px;min-width:0;position:relative}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.ch h2{font-size:16.5px;font-weight:500}
+.tag{font-size:12px;background:var(--soft);border-radius:7px;padding:4px 10px;color:var(--mut);white-space:nowrap}
+.bigrow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:28px 0 18px}
+.big{font-size:60px;font-weight:500;letter-spacing:-.03em;line-height:.95;font-variant-numeric:tabular-nums}
+.pill{background:var(--g);color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.whitebtn{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--paper);color:var(--ink);border:0;border-radius:999px;padding:13px 20px;font-size:15px}
+svg.ch{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:inherit}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:12px;color:var(--mut);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.h3{font-size:13.5px;color:var(--mut);font-weight:500;margin:18px 0 6px}
+.person{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px}
+.person:hover{background:var(--soft)}
+.person .pn{font-weight:500}
+.person .ps{font-size:12.5px;color:var(--mut)}
+.person .ps.due{color:var(--y)}
+.ibtn{margin-left:auto;width:34px;height:34px;border-radius:50%;border:0;background:var(--soft);flex:none}
+.logo{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none;object-fit:cover;background:#fff}
+.stats{display:flex;flex-wrap:wrap;gap:26px;margin:18px 0 16px}
+.stn{font-size:48px;font-weight:500;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.stn i{font-style:normal;color:var(--g);font-size:38px}
+.stl{font-size:13px;color:var(--mut);margin-top:4px}
+.remind{background:var(--soft);border-radius:18px;padding:12px 16px;font-size:14px}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;flex:1;max-width:220px}.bar>i{display:block;height:100%;background:var(--g)}
+.segs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.seg{border:0;background:var(--soft);color:var(--mut);border-radius:999px;padding:7px 13px;font-size:13px}
+.seg[aria-pressed=true]{background:var(--g);color:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.tools input{flex:1 1 220px;width:auto}.tools select{flex:0 1 200px;width:auto}
+.leads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.lead{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.lead.pick{box-shadow:inset 0 0 0 2px var(--g)}.lead.saved{box-shadow:inset 0 0 0 2px var(--y)}.lead.done{opacity:.72}
+.lt{display:flex;gap:12px;align-items:flex-start}
+.lt .ti{font-weight:600;line-height:1.3}
+.lt .co{font-size:12.5px;color:var(--mut);margin-top:2px}
+.badge{font-size:11px;font-weight:700;color:var(--ink);background:var(--y);border-radius:6px;padding:2px 7px;margin-left:auto;white-space:nowrap;flex:none}
+.star{margin-left:auto;background:none;border:0;font-size:24px;line-height:1;color:var(--mut);padding:0 2px;flex:none;min-width:32px;min-height:32px}
+.badge+.star{margin-left:4px}
+.star[aria-pressed=true]{color:var(--y)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:11.5px;background:var(--soft);border-radius:6px;padding:3px 8px;color:var(--mut)}
+.tags span.dl{color:var(--y)}
+.why{font-size:13.5px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}
+.applied{color:var(--g);font-weight:600;font-size:13px}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px}
+.app{background:var(--card);border-radius:18px;padding:16px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+.app .ti{font-weight:600}
+.app .ro{font-size:13.5px;margin-top:2px}
+.app .meta{font-size:12.5px;color:var(--mut);margin-top:6px}
+.app .row2{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.app select{width:auto;min-height:36px;padding:6px 10px;font-size:14px;border-radius:10px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.flag{color:var(--y);font-weight:600;font-size:13px}
+.empty{color:var(--mut);padding:18px 4px}
+.form2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 14px}
+.form2 .wide{grid-column:1/-1}
+dl{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:0;font-size:14px}dt{color:var(--mut)}dd{margin:0}
+@media(max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:8px}}
+.loglist{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.loglist div{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:999px;padding:4px 10px 4px 4px;font-size:13px}
+/* sheet + toast */
+#sheet{position:fixed;inset:0;z-index:30;display:none;place-items:end center;background:rgba(0,0,0,.55)}
+#sheet.on{display:grid}
+#sheet .in{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:20px 20px calc(20px + var(--sab))}
+@media(min-width:700px){#sheet{place-items:center}#sheet .in{border-radius:22px}}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + var(--sab));z-index:40;background:var(--paper);color:var(--ink);border-radius:14px;padding:11px 16px;font-size:14px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.4);display:none;max-width:92vw}
+@media(max-width:860px){#toast{bottom:calc(90px + var(--sab))}}
+</style>
+</head>
+<body>
+
+<section id="lock" aria-label="Locked">
+  <div class="door">
+    <img class="mark" src="icon-192.png" alt="">
+    <h1>Career Command Center</h1>
+    <p class="small mute">Private · encrypted on this device.</p>
+
+    <form id="setupForm" hidden>
+      <h2>Create your master password</h2>
+      <p class="small mute">This password encrypts your job search. There is no reset: if you forget it, the data can't be recovered.</p>
+      <label for="pw1">Master password (at least 8 characters)</label>
+      <input id="pw1" type="password" autocomplete="new-password" minlength="8" required placeholder="ex. something only you know">
+      <label for="pw2">Type it again</label>
+      <input id="pw2" type="password" autocomplete="new-password" required>
+      <button class="btn pri block" type="submit">Create my vault</button>
+      <p class="small mute" style="margin-top:14px">Already set up on another device? <button type="button" class="linkbtn" data-act="showConnect">Use my synced vault</button></p>
+      <p class="small mute" style="margin-top:6px">Have a backup file? <label for="bkIn" style="display:inline;color:var(--g);font-size:14px;cursor:pointer;text-decoration:underline">Restore it</label></p>
+      <div class="msg" id="setupMsg" role="status"></div>
+    </form>
+
+    <form id="unlockForm" hidden>
+      <h2>Welcome back</h2>
+      <label for="pw">Master password</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <button class="btn pri block" type="submit">Unlock</button>
+      <button class="btn block" type="button" id="bioBtn" hidden>Unlock with Face ID / Touch ID</button>
+      <div class="msg" id="unlockMsg" role="status"></div>
+      <p class="small mute" style="margin-top:6px;text-align:center"><button type="button" class="linkbtn" data-act="showConnect">Switch to my synced vault</button></p>
+    </form>
+
+    <form id="connectForm" hidden>
+      <h2>Use your synced vault</h2>
+      <p class="small mute">Paste the GitHub access key you made for Career Command Center. This replaces anything on this device with your synced vault. Then unlock it with your master password.</p>
+      <label for="ckTok">GitHub access key</label>
+      <input id="ckTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ex. github_pat_11ABC…" required>
+      <details style="margin-top:10px"><summary class="small mute">GitHub username and repository</summary><div class="form2"><div><label for="ckOwner">Username</label><input id="ckOwner" autocapitalize="off" spellcheck="false" placeholder="ex. your-github-name"></div><div><label for="ckRepo">Repository</label><input id="ckRepo" value="career-command-data" autocapitalize="off" spellcheck="false"></div></div></details>
+      <button class="btn pri block" type="submit">Download my vault</button>
+      <button class="btn block" type="button" data-act="hideConnect">Cancel</button>
+      <div class="msg" id="connectMsg" role="status"></div>
+    </form>
+    <p class="ver">Career Command Center · v1</p>
+  </div>
+</section>
+
+<div id="app">
+  <aside class="side" aria-label="Navigation">
+    <div class="brand"><img src="icon-192.png" alt="">Career Command Center</div>
+    <div class="me" id="meSide"></div>
+    <nav id="navSide"></nav>
+    <div class="mini" id="miniCard"></div>
+    <div class="syncline"><span class="sdot" id="syncDot"></span><span id="syncTxt">Sync off</span></div>
+  </aside>
+  <div class="main">
+    <header class="top" id="topBar"></header>
+    <main id="view"></main>
+  </div>
+  <nav class="mob" id="navMob" aria-label="Sections"></nav>
+</div>
+
+<div id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
+<div id="toast" role="status"></div>
+<input type="file" id="bkIn" accept=".json,application/json" hidden>
+<input type="file" id="imgIn" accept="image/*" hidden>
+
+<script>
+{
+/* ================= basics ================= */
+const $=s=>document.querySelector(s);
+const enc=new TextEncoder(),dec=new TextDecoder();
+const KEY='careerCommand.v1',ITER=600000,IDLE=5*60*1000,BG=60*1000,DAY=864e5,FOLLOW_UP_DAYS=10;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+function b64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const p=String(s||'').split('-').map(Number);return p.length===3&&p.every(isFinite)&&p[0]>1900?new Date(p[0],p[1]-1,p[2]):null};
+const today0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const fD=s=>{const d=pd(s);return d?d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—'};
+const fS=s=>{const d=pd(s);return d?d.toLocaleDateString('en-US',{month:'short',day:'numeric'}):'—'};
+const daysSince=s=>{const d=pd(s);return d?Math.round((today0()-d)/DAY):null};
+const ago=n=>n==null||n<0?'':n===0?'today':n===1?'1 day ago':n+' days ago';
+const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'';
+const nid=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const STATUS=['Applied','Screening','Interviewing','Offer','Rejected','No response','Withdrawn'];
+const SHORT={Applied:'Applied',Screening:'Screen',Interviewing:'Interview',Offer:'Offer',Rejected:'Rejected','No response':'No reply',Withdrawn:'Withdrawn'};
+const HEARD=['Screening','Interviewing','Offer','Rejected'],CLOSED=['Offer','Rejected','Withdrawn'];
+const TYPES=['Full-time','Contract','Contract-to-hire','Part-time','Temp / Seasonal'];
+const SOURCES=['Company website','LinkedIn','Indeed','Government job portal','Referral','Recruiter / agency','Other'];
+const C={g:'#16b386',b:'#3b78ff',r:'#f24b3a',y:'#f5a524',p:'#9b7bff',c:'#5ad1e6',grey:'rgba(242,243,245,.14)',fg:'#f2f3f5',mut:'#a1a7ad',paper:'#f4f5f3',ink:'#1d1f23'};
+const stColor=s=>({Applied:C.b,Screening:C.y,Interviewing:C.p,Offer:C.g,Rejected:C.r}[s]||'#7d8590');
+const COACH=['You built Ring’s camera rigs from scratch with no blueprint. You can build this next chapter the same way.','Every application is a rep. The offer comes from the reps you don’t skip.','A rejection is still a reply. It means you’re in the game.','Most people never follow up. Do it, and you’re already ahead of them.','You saved Ring about $35K in year one and took Smart Eyewear’s usable data from 35% to 95%+. Lead with that.','Small, steady progress beats a perfect plan. Send one more today.','You’ve led crews, trained teams and finished ahead of deadline. Employers are looking for exactly that.','Rest counts too. A clear head interviews better than a tired one.'];
+const BADGE=[['#16b386','#fff'],['#3b78ff','#fff'],['#f24b3a','#fff'],['#f5a524','#1d1f23'],['#9b7bff','#fff'],['#f4f5f3','#1d1f23']];
+const IC={home:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',leads:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',apps:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9h8M8 13h8M8 17h5"/>',add:'<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',settings:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
+const svgI=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+
+/* ================= storage + crypto (same design as Penny) ================= */
+let mem=null,storageOK=true;
+try{localStorage.setItem('ccc.t','1');localStorage.removeItem('ccc.t')}catch(e){storageOK=false}
+function readVault(){if(!storageOK)return mem;try{const v=localStorage.getItem(KEY);return v?JSON.parse(v):null}catch(e){return mem}}
+function writeVault(v){mem=v;if(storageOK){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){storageOK=false}}}
+function dropVault(){mem=null;try{localStorage.removeItem(KEY)}catch(e){}}
+let vault=readVault(),DK=null,S=null;
+async function kek(pw,salt,iter){const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['wrapKey','unwrapKey'])}
+async function wrap(k){const iv=rnd(12);return{iv:b64(iv),w:b64(await crypto.subtle.wrapKey('raw',DK,k,{name:'AES-GCM',iv}))}}
+function unwrap(o,k){return crypto.subtle.unwrapKey('raw',unb64(o.w),k,{name:'AES-GCM',iv:unb64(o.iv)},{name:'AES-GCM',length:256},true,['encrypt','decrypt'])}
+async function saveLocal(dirty){const iv=rnd(12);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},DK,enc.encode(JSON.stringify(S)));vault.data={iv:b64(iv),ct:b64(ct)};vault.sync=vault.sync||{};if(dirty)vault.sync.dirty=true;writeVault(vault)}
+async function save(){if(S)S.updated=Date.now();await saveLocal(true);schedulePush()}
+async function decryptData(d){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(d.iv)},DK,unb64(d.ct));return migrate(JSON.parse(dec.decode(pt)))}
+async function openData(){S=await decryptData(vault.data)}
+function fresh(){return{v:1,apps:[],leadState:{},leads:[],leadsUpdated:'',profile:{name:'',since:'',avatar:''},logos:[],sync:{token:'',owner:'',repo:'career-command-data'},del:[],updated:0,seeded:false}}
+function migrate(s){const f=fresh();s=s||f;for(const k of Object.keys(f))if(s[k]==null)s[k]=f[k];s.profile=Object.assign({},f.profile,s.profile);s.sync=Object.assign({},f.sync,s.sync);return s}
+const hasPK=()=>!!(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create);
+function why(e){const n=e&&e.name||'Error';const m={NotAllowedError:'Cancelled, or this page is not allowed to use passkeys.',SecurityError:'This page\'s address blocks passkeys.',NotSupportedError:'This browser or device doesn\'t support this kind of passkey.',InvalidStateError:'A passkey for this vault already exists on this device.'};return (m[n]||String(e&&e.message||e))+' ('+n+')'}
+async function prfGet(id,salt){const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id}],userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:salt}}}}});const r=a.getClientExtensionResults();return r.prf&&r.prf.results&&r.prf.results.first}
+async function bioKey(out){return crypto.subtle.importKey('raw',out,'AES-GCM',false,['wrapKey','unwrapKey'])}
+let bioNote='';
+async function enrollBio(){
+  const note=t=>{vault.bioTest=t+' · '+new Date().toLocaleString();writeVault(vault);bioNote=t;render()};
+  if(!hasPK())return note('Not available: this page has no passkey support.');
+  const salt=rnd(32);let cred;
+  try{cred=await navigator.credentials.create({publicKey:{rp:{name:'Career Command Center'},user:{id:rnd(16),name:'career-command',displayName:'Career Command Center'},challenge:rnd(32),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,extensions:{prf:{eval:{first:salt}}}}})}
+  catch(e){return note('Setup failed: '+why(e))}
+  const ext=cred.getClientExtensionResults?cred.getClientExtensionResults():{};
+  let out=ext.prf&&ext.prf.results&&ext.prf.results.first;
+  if(!out&&ext.prf&&ext.prf.enabled!==false){try{out=await prfGet(cred.rawId,salt)}catch(e){return note('Passkey created, but reading it back failed: '+why(e))}}
+  if(!out)return note('Face ID worked, but this browser can\'t use it to hold the encryption key, so it would only be a gate. Left off.');
+  vault.bio={id:b64(cred.rawId),salt:b64(salt),...await wrap(await bioKey(out))};
+  note('Success: Face ID / Touch ID can unlock this device.');
+}
+async function unlockBio(){const out=await prfGet(unb64(vault.bio.id),unb64(vault.bio.salt));if(!out)throw new Error('No key returned');DK=await unwrap(vault.bio,await bioKey(out));await openData()}
+
+/* ================= calculations ================= */
+function tracker(){const t=iso(today0());return S.apps.map(a=>{const days=daysSince(a.dateApplied);const open=!CLOSED.includes(a.status);
+  const due=open&&(pd(a.followUp)?a.followUp<=t:(a.status==='Applied'&&days!=null&&days>=FOLLOW_UP_DAYS));return Object.assign({},a,{days,due})})}
+function summary(T){const n=f=>T.filter(f).length,sent=T.length,heard=n(a=>HEARD.includes(a.status));const t=today0(),ws=new Date(t);ws.setDate(t.getDate()-((t.getDay()+6)%7));
+  return{sent,heard,rate:sent?Math.round(heard/sent*100):0,interviews:n(a=>a.status==='Interviewing'||a.status==='Offer'),offers:n(a=>a.status==='Offer'),rejected:n(a=>a.status==='Rejected'),waiting:n(a=>a.status==='Applied'||a.status==='No response'),followups:n(a=>a.due),thisWeek:n(a=>{const d=pd(a.dateApplied);return d&&d>=ws})}}
+function countBy(list,key,order){const o=order.slice();for(const a of list)if(a[key]&&!o.includes(a[key]))o.push(a[key]);return o.map(k=>({k,n:list.filter(a=>a[key]===k).length}))}
+function byWeek(){const mon=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return iso(x)};const m=new Map();
+  for(const a of S.apps){const d=pd(a.dateApplied);if(!d)continue;const k=mon(d);m.set(k,(m.get(k)||0)+1)}if(!m.size)return[];
+  const thisW=mon(today0());const keys=[...m.keys(),thisW].sort();let first=pd(keys[0]);const last=pd(keys[keys.length-1]);const lim=new Date(last);lim.setDate(lim.getDate()-77);if(first<lim)first=lim;
+  const out=[];for(let d=new Date(first);d<=last;d.setDate(d.getDate()+7)){const k=iso(d);out.push({week:k,n:m.get(k)||0})}return out}
+const leadSt=id=>(S.leadState&&S.leadState[id])||{};
+const openLeads=()=>S.leads.filter(l=>leadSt(l.id).status!=='applied');
+function searchDay(){const s=pd(S.profile.since);return s?Math.max(1,Math.round((today0()-s)/DAY)+1):null}
+
+/* ================= drawing helpers ================= */
+function logo(name,size){const n=String(name||'?'),low=n.toLowerCase();const hit=(S.logos||[]).find(l=>(l.keys||[]).some(k=>k&&low.includes(String(k).toLowerCase())));
+  if(hit&&/^data:image\//.test(hit.src))return`<img class="logo" src="${esc(hit.src)}" alt="" style="width:${size}px;height:${size}px">`;
+  const p=BADGE[[...n].reduce((h,c)=>(h+c.charCodeAt(0))%997,0)%BADGE.length];
+  return`<span class="logo" aria-hidden="true" style="width:${size}px;height:${size}px;background:${p[0]};color:${p[1]};font-size:${Math.round(size*.42)}px">${esc(n.trim().charAt(0).toUpperCase())}</span>`}
+const avatar=()=>S.profile.avatar&&/^data:image\//.test(S.profile.avatar)?S.profile.avatar:'icon-192.png';
+function pill(cx,cy,t,bg,fg){const w=String(t).length*7.6+18;return`<g><rect x="${cx-w/2}" y="${cy-13}" width="${w}" height="26" rx="8" fill="${bg}"/><text x="${cx}" y="${cy+4.5}" text-anchor="middle" font-size="13" font-weight="600" fill="${fg}">${esc(t)}</text></g>`}
+function yTicks(max,y,x0,x1){let s='';const step=Math.max(1,Math.ceil(max/4));for(let t=0;t<=max;t+=step)s+=`<line x1="${x0}" x2="${x1}" y1="${y(t)}" y2="${y(t)}" stroke="${C.grey}" stroke-width="1"/><text x="${x0-8}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="${C.mut}">${t}</text>`;return s}
+function chWeekly(rows){if(!rows.length)return'<p class="empty">Your weekly pace shows up here once you add an application.</p>';
+  const W=360,H=190,m={t:40,r:14,b:26,l:28};let max=Math.max(2,...rows.map(r=>r.n));max=Math.ceil(max/2)*2;
+  const n=rows.length,x=i=>n===1?(m.l+W-m.r)/2:m.l+10+i*(W-m.l-m.r-20)/(n-1),y=v=>H-m.b-(v/max)*(H-m.t-m.b);
+  let s=`<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Applications per week: ${esc(rows.map(r=>fS(r.week)+' '+r.n).join(', '))}">`+yTicks(max,y,m.l,W-m.r);
+  if(n>1){const pts=rows.map((r,i)=>x(i)+','+y(r.n)).join(' ');s+=`<polygon points="${x(0)},${y(0)} ${pts} ${x(n-1)},${y(0)}" fill="${C.grey}"/><polyline points="${pts}" fill="none" stroke="${C.g}" stroke-width="2.4" stroke-dasharray="6 5"/>`}
+  else s+=`<line x1="${x(0)}" x2="${x(0)}" y1="${y(0)}" y2="${y(rows[0].n)}" stroke="${C.g}" stroke-width="2.4" stroke-dasharray="6 5"/>`;
+  let top=0;rows.forEach((r,i)=>{if(r.n>=rows[top].n)top=i});
+  rows.forEach((r,i)=>{s+=`<circle cx="${x(i)}" cy="${y(r.n)}" r="4" fill="${C.fg}"><title>Week of ${esc(fS(r.week))}: ${r.n}</title></circle>`});
+  if(rows[top].n>0)s+=`<line x1="${x(top)}" x2="${x(top)}" y1="${y(rows[top].n)}" y2="24" stroke="${C.fg}" stroke-width="1.5"/>`+pill(x(top),16,rows[top].n,C.paper,C.ink);
+  const every=Math.max(1,Math.ceil(n*56/(W-m.l-m.r)));rows.forEach((r,i)=>{if((n-1-i)%every===0)s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="${C.mut}">${esc(fS(r.week))}</text>`});
+  return s+'</svg>'}
+function chShare(rows){const tot=rows.reduce((a,r)=>a+r.n,0);if(!tot)return'<p class="empty">Add an application to compare full-time and contract roles.</p>';
+  const sh=rows.filter(r=>r.n>0).sort((a,b)=>b.n-a.n),W=360,H=160,ty=96,th=28,gap=6,cols=[[C.paper,C.ink],[C.g,'#fff'],[C.b,'#fff'],[C.y,C.ink],[C.p,'#fff']];
+  let s=`<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Job types: ${esc(sh.map(r=>r.k+' '+Math.round(r.n/tot*100)+'%').join(', '))}"><rect x="0" y="${ty}" width="${W}" height="${th}" rx="${th/2}" fill="${C.grey}"/><text x="${W}" y="${ty-16}" text-anchor="end" font-size="12" fill="${C.mut}">${tot} application${tot===1?'':'s'}</text>`;
+  const av=W-gap*(sh.length-1);let x0=0;sh.forEach((r,i)=>{const w=Math.max(th+6,av*r.n/tot),c=cols[i%cols.length],px=Math.min(Math.max(x0+26,28),W-28);
+    s+=`<rect x="${x0}" y="${ty+3}" width="${w}" height="${th-6}" rx="${(th-6)/2}" fill="${c[0]}"><title>${esc(r.k)}: ${r.n}</title></rect><line x1="${x0+7}" x2="${x0+7}" y1="44" y2="${ty+2}" stroke="${C.fg}" stroke-width="1.5"/><circle cx="${x0+7}" cy="46" r="3" fill="${C.fg}"/>`+pill(px,30,Math.round(r.n/tot*100)+'%',c[0],c[1])+`<text x="${x0+2}" y="${ty+th+22}" font-size="13" fill="${C.fg}">${esc(r.k)}</text>`;x0+=w+gap});
+  return s+'</svg>'}
+function chBars(rows){const tot=rows.reduce((a,r)=>a+r.n,0);if(!tot)return'<p class="empty">Add an application to see your pipeline.</p>';
+  const W=360,H=230,m={t:40,r:4,b:50,l:26},n=rows.length,band=(W-m.l-m.r)/n,bw=Math.min(band*.55,40);let max=Math.max(2,...rows.map(r=>r.n));max=Math.ceil(max/2)*2;const y=v=>H-m.b-(v/max)*(H-m.t-m.b);
+  let top=rows[0];rows.forEach(r=>{if(r.n>top.n)top=r});
+  let s=`<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Applications by status: ${esc(rows.map(r=>r.k+' '+r.n).join(', '))}"><defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(45)"><rect width="7" height="7" fill="rgba(242,243,245,.1)"/><line x1="0" y1="0" x2="0" y2="7" stroke="rgba(242,243,245,.3)" stroke-width="3"/></pattern></defs>`+yTicks(max,y,m.l,W-m.r);
+  rows.forEach((r,i)=>{const cx=m.l+band*i+band/2,yy=Math.min(y(r.n),H-m.b-10),h=Math.max(10,y(0)-y(r.n));
+    s+=`<g data-act="statusFilter" data-v="${esc(r.k)}" style="cursor:pointer"><rect x="${cx-band/2}" y="${m.t}" width="${band}" height="${H-m.t-m.b}" fill="transparent"/><rect x="${cx-bw/2}" y="${yy}" width="${bw}" height="${h}" rx="${bw/2}" fill="${r===top&&r.n>0?C.g:'url(#hatch)'}"><title>${esc(r.k)}: ${r.n}</title></rect><text transform="translate(${cx+4},${H-m.b+16}) rotate(-35)" text-anchor="end" font-size="12" fill="${C.mut}">${esc(SHORT[r.k]||r.k)}</text></g>`});
+  if(top.n>0){const i=rows.indexOf(top);s+=pill(m.l+band*i+band/2,y(top.n)-22,top.n,C.paper,C.ink)}
+  return s+'</svg>'}
+function chGauge(v){const W=320,R=140,r0=98,cx=W/2,cy=R+10,N=32,on=Math.round(Math.max(0,Math.min(100,v))/100*N);let s=`<svg class="ch" viewBox="0 0 ${W} ${R+24}" role="img" aria-label="Response rate ${v}%">`;
+  for(let i=0;i<N;i++){const a=Math.PI*(1-i/(N-1));s+=`<line x1="${cx+r0*Math.cos(a)}" y1="${cy-r0*Math.sin(a)}" x2="${cx+R*Math.cos(a)}" y2="${cy-R*Math.sin(a)}" stroke="${i<on?C.g:C.grey}" stroke-width="9" stroke-linecap="round"/>`}
+  return s+`<text x="${cx}" y="${cy-8}" text-anchor="middle" font-size="62" font-weight="500" fill="${C.fg}">${v}<tspan font-size="18" fill="${C.mut}">%</tspan></text></svg>`}
+function arcPath(cx,cy,r,a0,a1){const p=a=>[cx+r*Math.sin(a),cy-r*Math.cos(a)];const[x0,y0]=p(a0),[x1,y1]=p(a1);return`M${x0} ${y0}A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1} ${y1}`}
+function chRings(rows){const sh=rows.filter(r=>r.n>0).sort((a,b)=>b.n-a.n).slice(0,5),tot=rows.reduce((a,r)=>a+r.n,0);if(!tot)return'<p class="empty">Add an application to see which channels you use.</p>';
+  const S2=260,c=S2/2,outer=c-10,step=19,max=sh[0].n,cols=[C.g,C.b,C.r,C.y,C.p];let s=`<svg class="ch" viewBox="0 0 ${S2} ${S2}" style="max-width:280px;margin:0 auto" role="img" aria-label="Channels: ${esc(sh.map(r=>r.k+' '+r.n).join(', '))}">`;
+  sh.forEach((r,i)=>{const rr=outer-i*step,end=2*Math.PI*.92*(r.n/max);s+=`<circle cx="${c}" cy="${c}" r="${rr}" fill="none" stroke="${C.grey}" stroke-width="10"/><path d="${arcPath(c,c,rr,0,Math.max(.05,end))}" fill="none" stroke="${cols[i]}" stroke-width="10" stroke-linecap="round"><title>${esc(r.k)}: ${r.n}</title></path>`});
+  s+=`<text x="${c}" y="${c+8}" text-anchor="middle" font-size="40" font-weight="500" fill="${C.fg}">${tot}</text><text x="${c}" y="${c+30}" text-anchor="middle" font-size="11" fill="${C.mut}">applied</text></svg>`;
+  return s+`<div class="legend">${sh.map((r,i)=>`<span><i style="background:${cols[i]}"></i>${esc(r.k)}</span>`).join('')}</div>`}
+function chRing(v){const S2=84,c=42,R=36,a=2*Math.PI*Math.max(0,Math.min(100,v))/100,dx=c+R*Math.sin(a),dy=c-R*Math.cos(a);
+  return`<svg viewBox="0 0 ${S2} ${S2}" width="84" height="84" role="img" aria-label="Response rate ${v}%"><circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="${C.grey}" stroke-width="6"/>${v>0?`<path d="${arcPath(c,c,R,0,Math.min(a,2*Math.PI-.001))}" fill="none" stroke="${C.g}" stroke-width="6" stroke-linecap="round"/>`:''}<circle cx="${dx}" cy="${dy}" r="4.5" fill="${C.fg}"/><text x="${c}" y="${c+2}" text-anchor="middle" font-size="18" font-weight="600" fill="${C.fg}">${v}%</text><text x="${c}" y="${c+16}" text-anchor="middle" font-size="9" fill="${C.mut}">response</text></svg>`}
+
+/* ================= rendering ================= */
+let tab='home',appF={status:'',type:'',q:''},leadF='',editId=null;
+function setTab(t){tab=t;render();window.scrollTo(0,0)}
+function render(){if(!S)return;const T=tracker(),K=summary(T),ol=openLeads().length;
+  const first=(S.profile.name||'').split(' ')[0];
+  $('#meSide').innerHTML=`<img class="av" src="${esc(avatar())}" alt=""><div><div class="nm">${esc(S.profile.name||'Your name')}</div><div class="sub"><span class="otw">● Open to work</span>${S.profile.since?'<br>since '+esc(fS(S.profile.since)):''}</div></div>`;
+  const nav=[['home','Overview'],['leads','Job leads',ol,'b'],['apps','Applications',K.sent,''],['add','Add application'],['settings','Settings']];
+  $('#navSide').innerHTML=nav.map(([k,l,c,cl])=>`<button type="button" class="navb" data-act="tab" data-v="${k}" aria-current="${tab===k}">${svgI(k)}<span>${l}</span>${c!=null?`<span class="cnt ${cl||''}">${c}</span>`:''}</button>`).join('')+(K.followups?`<button type="button" class="navb" data-act="dueFilter">${svgI('lock').replace(IC.lock,'<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5"/>')}<span>Follow-ups due</span><span class="cnt r">${K.followups}</span></button>`:'');
+  $('#miniCard').innerHTML=`<h3>My search</h3>${chRing(K.rate)}<div class="st"><div>Applications sent<b>${K.sent}</b></div><div>Search day<b>${searchDay()||'—'}</b></div></div>`;
+  $('#topBar').innerHTML=`<img class="av" src="${esc(avatar())}" alt=""><div class="t"><b>${esc(S.profile.name||'Career Command Center')}</b><span><span class="otw">● Open to work</span>${S.profile.since?' · since '+esc(fS(S.profile.since)):''}</span></div><button type="button" class="btn sm" data-act="lock" aria-label="Lock">${svgI('lock').replace('<svg','<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"')}</button>`;
+  $('#navMob').innerHTML=nav.map(([k,l,c,cl])=>`<button type="button" data-act="tab" data-v="${k}" aria-current="${tab===k}">${svgI(k)}${k==='leads'&&ol?`<span class="dotc">${ol}</span>`:''}${k==='apps'&&K.followups?`<span class="dotc r">${K.followups}</span>`:''}<span>${l==='Add application'?'Add':l==='Applications'?'Applied':l}</span></button>`).join('');
+  const v=$('#view');
+  if(tab==='home')v.innerHTML=viewHome(T,K,first);
+  else if(tab==='leads')v.innerHTML=viewLeads();
+  else if(tab==='apps')v.innerHTML=viewApps(T);
+  else if(tab==='settings')v.innerHTML=viewSettings();
+  else if(tab==='add'){tab='apps';openForm(null);render();return}
+}
+function viewHome(T,K,first){const wk=byWeek(),types=countBy(S.apps,'jobType',TYPES),st=countBy(S.apps,'status',STATUS),src=countBy(S.apps,'source',SOURCES);
+  const open=T.filter(a=>!CLOSED.includes(a.status)).sort((a,b)=>(b.due-a.due)||String(a.dateApplied).localeCompare(String(b.dateApplied))).slice(0,3);
+  const latest=T.slice().sort((a,b)=>String(b.dateApplied).localeCompare(String(a.dateApplied)))[0];
+  const coach=COACH[Math.floor(today0()/DAY)%COACH.length];
+  return`<div class="head"><div><h1>Welcome back${first?', '+esc(first):''}</h1>
+   <p>${K.sent?`You’ve sent <b>${K.sent}</b> application${K.sent===1?'':'s'} and heard back on <b>${K.heard}</b>. ${K.followups?`<b>${K.followups}</b> due a follow-up today.`:'Nothing is due for a follow-up yet.'}`:'No applications yet. Tap Add application to log your first one.'}${searchDay()?` Day <b>${searchDay()}</b> of your search.`:''}</p></div></div>
+  <div class="grid">
+   <div class="card"><div class="ch"><h2>Applications sent</h2></div><div class="bigrow"><span class="big">${K.sent}</span><span class="pill">+${K.thisWeek} this week</span></div><button type="button" class="whitebtn" data-act="add"><span>Add application</span><span aria-hidden="true">↗</span></button></div>
+   <div class="card"><div class="ch"><h2>Applications per week</h2><span class="tag">12 weeks</span></div>${chWeekly(wk)}</div>
+   <div class="card"><div class="ch"><h2>Full-time vs contract</h2><span class="tag">All time</span></div>${chShare(types)}</div>
+   <div class="card"><div class="ch"><h2>Pipeline</h2><span class="tag">Tap a bar</span></div>${chBars(st)}</div>
+   <div class="card"><div class="ch"><h2>Response rate</h2><span class="tag">Heard back</span></div>${chGauge(K.rate)}</div>
+   <div class="card tall"><div class="ch"><h2>Where you applied</h2><span class="tag">All time</span></div>${chRings(src)}
+    <div class="h3">Needs your attention</div>${open.length?open.map(a=>`<div class="person">${logo(a.company,44)}<div style="min-width:0"><div class="pn">${esc(a.company)}</div><div class="ps ${a.due?'due':''}">${a.due?'⏰ Follow up now':esc(a.status)+' · '+ago(a.days)}</div></div><button type="button" class="ibtn" data-act="edit" data-id="${esc(a.id)}" aria-label="Open ${esc(a.company)}">↗</button></div>`).join(''):'<p class="empty">Nothing open right now.</p>'}</div>
+   <div class="card span2"><div class="ch"><h2>Momentum</h2><div style="display:flex;align-items:center;gap:10px;flex:1 1 200px;justify-content:flex-end"><span class="small mute">${K.heard}/${K.sent} heard back</span><div class="bar"><i style="width:${K.rate}%"></i></div></div></div>
+    <div class="stats"><div><div class="stn">${K.rate}<i>%</i></div><div class="stl">Response rate</div></div><div><div class="stn">${K.interviews}</div><div class="stl">Interviews</div></div><div><div class="stn">${K.offers}</div><div class="stl">Offers 🏆</div></div><div><div class="stn">${K.waiting}</div><div class="stl">Still waiting</div></div></div>
+    <div class="remind">💪 ${esc(coach)}</div>
+    ${latest?`<div class="h3">Latest application</div><div class="person" style="background:var(--soft)">${logo(latest.company,44)}<div style="min-width:0"><div class="pn">${esc(latest.company)}</div><div class="ps">${esc(latest.role)} · ${esc(fS(latest.dateApplied))}</div></div><button type="button" class="ibtn" data-act="edit" data-id="${esc(latest.id)}" aria-label="Edit">✎</button></div>`:''}</div>
+  </div>`}
+function viewLeads(){const all=S.leads.slice(),f=leadF;const rank=l=>{const s=leadSt(l.id);return(s.status==='applied'?0:2)+(l.topPick&&s.status!=='applied'?2:0)+(s.saved?1:0)};
+  const rows=all.filter(l=>{const s=leadSt(l.id);return !f||(f==='saved'?s.saved:f==='applied'?s.status==='applied':s.status!=='applied')}).sort((a,b)=>(rank(b)-rank(a))||String(b.foundDate||'').localeCompare(String(a.foundDate||'')));
+  const n=openLeads().length;
+  return`<div class="head"><div><h1>🔦 Job leads</h1><p>Picked for you every morning and kept here. Tap ☆ to save a favorite, Apply to open the posting, and Mark applied to track it.${S.leadsUpdated?` Last updated ${esc(new Date(S.leadsUpdated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}.`:''}</p></div><span class="tag">${n} not applied yet</span></div>
+  <div class="segs">${[['','All'],['saved','★ Saved'],['open','Not applied yet'],['applied','Applied']].map(([k,l])=>`<button type="button" class="seg" data-act="leadF" data-v="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
+  ${rows.length?`<div class="leads">${rows.map(l=>{const s=leadSt(l.id),done=s.status==='applied',u=safeUrl(l.link);
+   return`<div class="lead ${s.saved?'saved':l.topPick&&!done?'pick':''} ${done?'done':''}"><div class="lt">${logo(l.company,40)}<div style="min-width:0"><div class="ti">${esc(l.title)}</div><div class="co">${esc([l.company,l.location].filter(Boolean).join(' · '))}</div></div>${l.topPick&&!done?'<span class="badge">⭐ Top pick</span>':''}<button type="button" class="star" data-act="star" data-id="${esc(l.id)}" aria-pressed="${!!s.saved}" aria-label="${s.saved?'Remove from saved':'Save this lead'}">${s.saved?'★':'☆'}</button></div>
+    <div class="tags">${l.jobType?`<span>${esc(l.jobType)}</span>`:''}<span>${esc(l.pay||'Pay not listed')}</span>${l.postedDate?`<span>Posted ${esc(fS(l.postedDate))}</span>`:''}${l.deadline?`<span class="dl">Closes ${esc(fS(l.deadline))}</span>`:''}${l.foundOn?`<span>via ${esc(l.foundOn)}</span>`:''}</div>
+    ${l.why?`<div class="why">${esc(l.why)}</div>`:''}
+    <div class="acts">${u?`<a class="btn pri sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Apply ↗</a>`:''}${done?'<span class="applied">✓ Applied</span>':`<button type="button" class="btn sm" data-act="markApplied" data-id="${esc(l.id)}">✓ Mark applied</button>`}</div></div>`}).join('')}</div>`
+  :`<p class="empty">${f==='saved'?'No saved leads yet. Tap ☆ on a lead to save it here.':f==='applied'?'No leads marked applied yet.':S.sync.token?'No leads yet. Your daily search adds fresh matches every morning.':'Turn on sync in Settings to receive your daily job leads here.'}</p>`}`}
+function viewApps(T){const q=appF.q.trim().toLowerCase();
+  const rows=T.filter(a=>{const f=appF.status;const okS=!f||(f==='__heard'?HEARD.includes(a.status):f==='__due'?a.due:f==='__active'?!CLOSED.includes(a.status):a.status===f);
+    return okS&&(!appF.type||a.jobType===appF.type)&&(!q||[a.company,a.role,a.location,a.notes,a.source,a.pay].some(v=>String(v||'').toLowerCase().includes(q)))}).sort((a,b)=>String(b.dateApplied||'').localeCompare(String(a.dateApplied||'')));
+  return`<div class="head"><div><h1>Your applications</h1><p>Change a status right from its menu. Tap Edit for everything else.</p></div><button type="button" class="btn pri" data-act="add">➕ Add application</button></div>
+  <div class="tools"><input type="search" id="qIn" value="${esc(appF.q)}" placeholder="ex. Apple, robotics, recruiter name" aria-label="Search applications"><select id="typeIn" aria-label="Job type"><option value="">All job types</option>${TYPES.map(t=>`<option ${appF.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+  <div class="segs">${[['','All'],['__active','Active'],['__due','⏰ Follow-up due'],['__heard','Heard back'],['Interviewing','Interviewing'],['Offer','🏆 Offers'],['Rejected','Rejected']].map(([k,l])=>`<button type="button" class="seg" data-act="appF" data-v="${k}" aria-pressed="${appF.status===k}">${l}</button>`).join('')}</div>
+  ${rows.length?`<div class="apps">${rows.map(a=>{const u=safeUrl(a.link);return`<div class="app">${logo(a.company,44)}<div style="min-width:0"><div class="ti">${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a.company)}</a>`:esc(a.company)}</div><div class="ro">${esc(a.role)}</div>
+    <div class="meta">${esc([a.location,a.jobType,a.source,a.pay].filter(Boolean).join(' · '))}<br>Applied ${esc(fD(a.dateApplied))}${a.days!=null&&a.days>=0?' · '+ago(a.days):''}${a.followUp?' · Follow up '+esc(fS(a.followUp)):''}</div>${a.notes?`<div class="meta">${esc(a.notes)}</div>`:''}</div>
+    <div class="row2"><span class="dot" style="background:${stColor(a.status)}"></span><select data-act="status" data-id="${esc(a.id)}" aria-label="Status for ${esc(a.company)}">${STATUS.concat(STATUS.includes(a.status)?[]:[a.status]).map(s=>`<option ${s===a.status?'selected':''}>${esc(s)}</option>`).join('')}</select>${a.due?'<span class="flag">⏰ Follow up now</span>':''}<span style="flex:1"></span><button type="button" class="btn sm" data-act="edit" data-id="${esc(a.id)}">Edit</button></div></div>`}).join('')}</div>`
+  :`<p class="empty">${S.apps.length?'No applications match these filters.':'No applications yet. Tap Add application to log your first one.'}</p>`}`}
+function viewSettings(){const c=syncCfg();
+  return`<div class="head"><div><h1>Settings</h1><p>Your profile, sync, Face ID and security.</p></div><button type="button" class="btn" data-act="lock">Lock now</button></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))">
+   <div class="card"><div class="ch"><h2>Profile</h2></div><div style="display:flex;align-items:center;gap:14px"><img src="${esc(avatar())}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--g)"><button type="button" class="btn sm" data-act="pickAvatar">Change photo</button></div>
+    <label for="pfName">Name</label><input id="pfName" value="${esc(S.profile.name)}" placeholder="ex. Michael Alfaro">
+    <label for="pfSince">Searching since</label><input id="pfSince" type="date" value="${esc(S.profile.since)}">
+    <button type="button" class="btn pri block" data-act="saveProfile">Save profile</button></div>
+   <div class="card"><div class="ch"><h2>Company logos</h2></div><p class="small mute">Logos you add show up on every matching application and lead.</p>
+    <div class="loglist">${(S.logos||[]).map((l,i)=>`<div><img class="logo" src="${esc(l.src)}" alt="" style="width:28px;height:28px">${esc((l.keys||[]).join(', '))}<button type="button" class="btn sm ghost" data-act="delLogo" data-v="${i}" aria-label="Remove logo">✕</button></div>`).join('')||'<span class="small mute">No logos yet.</span>'}</div>
+    <label for="lgKey">Company name</label><input id="lgKey" placeholder="ex. Tesla"><button type="button" class="btn block" data-act="pickLogo">Choose logo image…</button></div>
+   <div class="card"><div class="ch"><h2>Sync &amp; daily leads</h2><span class="tag" id="syncBadge">${esc(syncLabel())}</span></div>
+    ${c?`<p class="small">Synced with your private <b>${esc(c.repo)}</b> repository. Daily job leads arrive here automatically.</p><p class="small mute">${esc(syncState.msg||'')}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn pri" data-act="syncNow">Sync now</button><button type="button" class="btn danger" data-act="syncOff">Turn off sync</button></div><p class="tiny mute" style="margin-top:10px">Other device: on its lock screen, tap “Use my synced vault” and paste the same key.</p>`
+    :`<p class="small">Sync keeps your iPhone and Mac in step and brings in your daily job leads.</p><ol class="small" style="padding-left:20px"><li>Make a GitHub access key for the <b>career-command-data</b> repository with <b>Contents: Read and write</b>.</li><li>Paste it here and tap Turn on sync.</li></ol>
+     <label for="skTok">GitHub access key</label><input id="skTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ex. github_pat_11ABC…">
+     <details style="margin-top:8px"><summary class="small mute">GitHub username and repository</summary><div class="form2"><div><label for="skOwner">Username</label><input id="skOwner" value="${esc(OWNER_GUESS)}" autocapitalize="off" spellcheck="false"></div><div><label for="skRepo">Repository</label><input id="skRepo" value="career-command-data" autocapitalize="off" spellcheck="false"></div></div></details>
+     <button type="button" class="btn pri block" data-act="syncConnect">Turn on sync</button><div class="msg" id="skMsg" role="status"></div>`}</div>
+   <div class="card"><div class="ch"><h2>Face ID / Touch ID</h2></div><p class="small">${vault.bio?'On for this device.':'Unlock with your face or fingerprint instead of typing your password.'}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${vault.bio?'<button type="button" class="btn" data-act="bioOff">Turn off</button>':'<button type="button" class="btn pri" data-act="bioSet">Turn on Face ID / Touch ID</button>'}</div><p class="small mute" style="margin-top:8px">${esc(bioNote||vault.bioTest||'')}</p></div>
+   <div class="card"><div class="ch"><h2>Security</h2></div><dl><dt>Encryption</dt><dd>AES-256-GCM. The key comes from your master password (PBKDF2, 600,000 rounds).</dd><dt>Saved where</dt><dd>${c?'Encrypted on this device, plus an encrypted copy in your private GitHub repository.':'Encrypted, on this device only.'}</dd><dt>Running as</dt><dd>${standalone()?'Installed app.':'Browser tab. Add it to your Home Screen or Dock so the data stays put.'}</dd><dt>Auto-lock</dt><dd>After 5 minutes idle, or 1 minute in the background.</dd></dl>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn" data-act="backup">Download encrypted backup</button><button type="button" class="btn danger" data-act="wipe">Erase this device</button></div></div>
+  </div>`}
+const standalone=()=>window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+
+/* ================= add / edit sheet ================= */
+function openForm(id){editId=id;const a=id?S.apps.find(x=>x.id===id):null;const v=k=>esc(a?a[k]||'':'');
+  const sel=(n,opts,cur)=>`<select id="f_${n}">${opts.map(o=>`<option ${o===cur?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  $('#sheetIn').innerHTML=`<div class="ch"><h2>${a?'✏️ Edit application':'➕ Add an application'}</h2><button type="button" class="btn sm ghost" data-act="closeSheet">Close</button></div>
+   <form id="appForm"><div class="form2">
+    <div><label for="f_company">Company *</label><input id="f_company" required maxlength="120" value="${v('company')}" placeholder="ex. Apple"></div>
+    <div><label for="f_role">Role / title *</label><input id="f_role" required maxlength="160" value="${v('role')}" placeholder="ex. Data Collection Lead"></div>
+    <div><label for="f_jobType">Job type</label>${sel('jobType',TYPES,a?a.jobType:'Full-time')}</div>
+    <div><label for="f_source">Where you applied</label>${sel('source',SOURCES,a?a.source:'Company website')}</div>
+    <div><label for="f_status">Status</label>${sel('status',STATUS,a?a.status:'Applied')}</div>
+    <div><label for="f_dateApplied">Date applied</label><input id="f_dateApplied" type="date" value="${a?v('dateApplied'):iso(today0())}"></div>
+    <div><label for="f_location">Location</label><input id="f_location" maxlength="120" value="${v('location')}" placeholder="ex. Sunnyvale, CA or Remote"></div>
+    <div><label for="f_pay">Pay / rate</label><input id="f_pay" maxlength="60" value="${v('pay')}" placeholder="ex. $38/hr or $95K"></div>
+    <div><label for="f_followUp">Follow up on</label><input id="f_followUp" type="date" value="${v('followUp')}"></div>
+    <div class="wide"><label for="f_link">Job posting link</label><input id="f_link" type="url" maxlength="500" value="${v('link')}" placeholder="ex. https://jobs.example.com/123"></div>
+    <div class="wide"><label for="f_notes">Notes</label><textarea id="f_notes" maxlength="2000" placeholder="ex. Recruiter name, interview dates, req number">${v('notes')}</textarea></div>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn pri" type="submit">${a?'Save changes':'Add application'}</button>${a?`<button type="button" class="btn danger" data-act="delApp" data-id="${esc(a.id)}">Delete</button>`:''}</div></form>`;
+  $('#sheet').classList.add('on');setTimeout(()=>{const f=$('#f_company');if(f&&!a)f.focus()},50)}
+function closeSheet(){$('#sheet').classList.remove('on');$('#sheetIn').innerHTML='';editId=null}
+const FIELDS=['company','role','jobType','source','status','dateApplied','location','pay','followUp','link','notes'];
+document.addEventListener('submit',async e=>{if(e.target.id!=='appForm')return;e.preventDefault();const r={};for(const k of FIELDS){const el=$('#f_'+k);r[k]=el?String(el.value||'').trim():''}
+  if(!r.company||!r.role)return;const now=new Date().toISOString();
+  if(editId){const a=S.apps.find(x=>x.id===editId);if(a)Object.assign(a,r,{updatedAt:now})}else S.apps.push(Object.assign({id:nid(),createdAt:now,updatedAt:now},r));
+  closeSheet();await save();render();toast(editId?'Saved ✓':'Application added ✓')});
+
+/* ================= actions ================= */
+let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>{el.style.display='none'},2600)}
+let pendingImg=null;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+  if(a==='showConnect'){show('connect');return}
+  if(a==='hideConnect'){show(vault?'unlock':'setup');return}
+  if(!S)return;
+  if(a==='tab'){setTab(b.dataset.v);return}
+  if(a==='add'){openForm(null);return}
+  if(a==='edit'){openForm(id);return}
+  if(a==='closeSheet'){closeSheet();return}
+  if(a==='dueFilter'){appF.status='__due';setTab('apps');return}
+  if(a==='statusFilter'){appF.status=b.dataset.v;setTab('apps');return}
+  if(a==='appF'){appF.status=b.dataset.v;render();return}
+  if(a==='leadF'){leadF=b.dataset.v;render();return}
+  if(a==='star'){const s=S.leadState[id]||(S.leadState[id]={});s.saved=!s.saved;s.at=Date.now();await save();render();return}
+  if(a==='markApplied'){const l=S.leads.find(x=>x.id===id);if(!l)return;const now=new Date().toISOString(),src=String(l.foundOn||'');
+    S.apps.push({id:'lead-'+id,company:l.company||'',role:l.title||'',location:l.location||'',dateApplied:iso(today0()),jobType:TYPES.includes(l.jobType)?l.jobType:'Full-time',source:/indeed/i.test(src)?'Indeed':/linkedin/i.test(src)?'LinkedIn':/(calcareers|gov|city|county|usajobs|bart|vta|caltrain|samtrans)/i.test(src)?'Government job portal':'Company website',status:'Applied',pay:l.pay||'',followUp:'',link:l.link||'',notes:'From daily job leads',createdAt:now,updatedAt:now});
+    const s=S.leadState[id]||(S.leadState[id]={});s.status='applied';s.at=Date.now();await save();render();toast('Added to your applications ✓');return}
+  if(a==='delApp'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='Delete'}},4000);return}
+    S.apps=S.apps.filter(x=>x.id!==id);S.del=(S.del||[]).concat(id).slice(-1000);closeSheet();await save();render();toast('Deleted.');return}
+  if(a==='lock'){lock();return}
+  if(a==='saveProfile'){S.profile.name=$('#pfName').value.trim();S.profile.since=$('#pfSince').value;await save();render();toast('Profile saved ✓');return}
+  if(a==='pickAvatar'){pendingImg={kind:'avatar'};$('#imgIn').click();return}
+  if(a==='pickLogo'){const k=$('#lgKey').value.trim();if(!k){$('#lgKey').focus();toast('Type the company name first.');return}pendingImg={kind:'logo',key:k.toLowerCase()};$('#imgIn').click();return}
+  if(a==='delLogo'){S.logos.splice(+b.dataset.v,1);await save();render();return}
+  if(a==='syncConnect'){const m=$('#skMsg'),token=$('#skTok').value.trim(),owner=$('#skOwner').value.trim()||OWNER_GUESS,repo=$('#skRepo').value.trim()||'career-command-data';
+    if(!token){m.className='msg err';m.textContent='Paste your GitHub access key first.';return}if(!owner){m.className='msg err';m.textContent='Type your GitHub username under “GitHub username and repository”.';return}
+    m.className='msg';m.textContent='Checking…';try{const r=await ghApi({token,owner,repo},'GET','');if(!r.ok)throw syncErr(r)}catch(err){m.className='msg err';m.textContent=err instanceof TypeError?'No connection. Try again when you’re online.':err.message;return}
+    S.sync={token,owner,repo};S.updated=Date.now();await saveLocal(true);render();await syncNow('connect');return}
+  if(a==='syncNow'){await syncNow('button');toast(syncState.status==='ok'?'All synced ✓':'Sync: '+(syncState.msg||syncState.status));return}
+  if(a==='syncOff'){S.sync={token:'',owner:S.sync.owner,repo:S.sync.repo};await saveLocal(false);setSync('off');render();toast('Sync turned off on this device.');return}
+  if(a==='bioSet'){bioNote='Waiting for Face ID / Touch ID…';render();await enrollBio();return}
+  if(a==='bioOff'){vault.bio=null;vault.bioTest='Turned off · '+new Date().toLocaleString();writeVault(vault);bioNote='';render();return}
+  if(a==='backup'){const blob=new Blob([JSON.stringify({app:'career-command',fmt:1,salt:vault.salt,iter:vault.iter,pw:vault.pw,data:vault.data})],{type:'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download='career-command-backup-'+iso(today0())+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return}
+  if(a==='wipe'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to erase this device';setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='Erase this device'}},5000);return}
+    dropVault();vault=null;S=null;DK=null;$('#app').classList.remove('on');show('setup');return}
+});
+document.addEventListener('change',async e=>{const el=e.target;if(!S)return;
+  if(el.matches('select[data-act=status]')){const a=S.apps.find(x=>x.id===el.dataset.id);if(!a)return;a.status=el.value;a.updatedAt=new Date().toISOString();await save();render();toast('Status updated ✓');return}
+  if(el.id==='typeIn'){appF.type=el.value;render();return}});
+document.addEventListener('input',e=>{if(e.target.id==='qIn'){appF.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#qIn');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}}});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+$('#imgIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!pendingImg||!S)return;
+  try{const url=await shrink(f,pendingImg.kind==='avatar'?256:160);if(pendingImg.kind==='avatar')S.profile.avatar=url;else{S.logos=(S.logos||[]).filter(l=>!(l.keys||[]).includes(pendingImg.key));S.logos.push({keys:[pendingImg.key],src:url})}
+    await save();render();toast(pendingImg.kind==='avatar'?'Photo updated ✓':'Logo added ✓')}catch(err){toast('That image couldn’t be read.')}pendingImg=null});
+function shrink(file,size){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,size,size);
+  const s=Math.min(img.width,img.height),sx=(img.width-s)/2,sy=(img.height-s)/2;x.drawImage(img,sx,sy,s,s,0,0,size,size);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.88))};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('bad image'))};img.src=u})}
+
+/* ================= encrypted sync through a private GitHub repository ================= */
+/* Only the encrypted vault is uploaded as vault.json. leads.json (public job postings) is read from the same private repo. */
+const OWNER_GUESS=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';
+const FILE='vault.json';
+let syncState={status:'off',msg:''},pushTimer=null,syncing=false,syncAgain=false,lastRemote=null;
+const syncCfg=()=>S&&S.sync&&S.sync.token?{token:S.sync.token,owner:S.sync.owner||OWNER_GUESS,repo:S.sync.repo||'career-command-data'}:null;
+const syncLabel=()=>({ok:'Synced',busy:'Syncing…',err:'Sync problem',offline:'Offline',mismatch:'Needs attention',off:syncCfg()?'Waiting':'Off'})[syncState.status]||'Off';
+function setSync(status,msg){syncState={status,msg:msg||'',at:status==='ok'?Date.now():syncState.at};const d=$('#syncDot');if(d)d.className='sdot '+status;const t=$('#syncTxt');if(t)t.textContent=syncLabel()+(status==='ok'&&syncState.at?' · '+new Date(syncState.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'');const bd=$('#syncBadge');if(bd)bd.textContent=syncLabel()}
+function syncErr(r){const e=new Error(r.status===401?'GitHub rejected the access key. It may have expired. Make a new one and paste it here.':r.status===403?'GitHub refused access. Check the key has “Contents: Read and write” for career-command-data.':r.status===404?'Can’t find the career-command-data repository with this key. Check the key was given access to it.':'GitHub error '+r.status+'. Will retry.');e.code=r.status;return e}
+async function ghApi(cfg,method,path,body,keepalive){return fetch('https://api.github.com/repos/'+encodeURIComponent(cfg.owner)+'/'+encodeURIComponent(cfg.repo)+path,{method,cache:'no-store',keepalive:!!keepalive,headers:Object.assign({'Authorization':'Bearer '+cfg.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined})}
+async function getJson(cfg,name){const r=await ghApi(cfg,'GET','/contents/'+name+'?ref=main&t='+Date.now(),null);if(r.status===404)return null;if(!r.ok)throw syncErr(r);const j=await r.json();
+  let txt;if(j.content&&j.encoding==='base64')txt=dec.decode(unb64(String(j.content).replace(/\s/g,'')));
+  else{const raw=await ghApi(cfg,'GET','/contents/'+name+'?ref=main&t='+Date.now());const rr=await fetch(raw.url,{headers:{'Authorization':'Bearer '+cfg.token,'Accept':'application/vnd.github.raw'},cache:'no-store'});txt=await rr.text()}
+  return{sha:j.sha,obj:JSON.parse(txt)}}
+async function remoteGet(cfg){const g=await getJson(cfg,FILE);if(!g){const rr=await ghApi(cfg,'GET','');if(rr.ok)return{none:true};throw syncErr(rr)}
+  const obj=g.obj;if(!obj||obj.app!=='career-command'||!obj.salt||!obj.pw||!obj.data)throw new Error('The synced file doesn’t look like a Career Command Center vault.');return g}
+const packRemote=()=>({app:'career-command',fmt:1,updated:(S&&S.updated)||Date.now(),salt:vault.salt,iter:vault.iter,pw:vault.pw,data:vault.data});
+async function remotePut(cfg,obj,sha,keepalive){const body={message:'Career Command Center sync',content:b64(enc.encode(JSON.stringify(obj))),branch:'main'};if(sha)body.sha=sha;
+  const r=await ghApi(cfg,'PUT','/contents/'+FILE,body,keepalive);if(r.status===409||r.status===422)return{conflict:true};if(!r.ok)throw syncErr(r);const j=await r.json();return{sha:j.content&&j.content.sha}}
+function mergeS(a,b){const[n,o]=(a.updated||0)>=(b.updated||0)?[a,b]:[b,a];const out=JSON.parse(JSON.stringify(n));const del=new Set([...(a.del||[]),...(b.del||[])]);out.del=[...del].slice(-1000);
+  const m=new Map();for(const it of [...(o.apps||[]),...(n.apps||[])]){if(!it||it.id==null||del.has(it.id))continue;const prev=m.get(it.id);if(!prev||String(it.updatedAt||'')>=String(prev.updatedAt||''))m.set(it.id,JSON.parse(JSON.stringify(it)))}out.apps=[...m.values()];
+  const ls={};for(const src of [o.leadState||{},n.leadState||{}])for(const[k,v]of Object.entries(src))if(!ls[k]||(v.at||0)>=(ls[k].at||0))ls[k]=v;out.leadState=ls;
+  if(!(out.logos||[]).length)out.logos=o.logos||[];if(!out.profile||!out.profile.avatar)out.profile=Object.assign({},o.profile,out.profile,{avatar:(out.profile&&out.profile.avatar)||(o.profile&&o.profile.avatar)||''});
+  out.seeded=!!(a.seeded||b.seeded);return out}
+async function pullExtras(cfg){
+  try{const L=await getJson(cfg,'leads.json');if(L&&L.obj&&Array.isArray(L.obj.leads)){S.leads=L.obj.leads.filter(l=>l&&l.id&&l.title);S.leadsUpdated=L.obj.updated||'';await saveLocal(false)}}catch(e){}
+  if(!S.seeded){try{const sd=await getJson(cfg,'seed.json');if(sd&&sd.obj&&sd.obj.app==='career-command'){const o=sd.obj,have=new Set(S.apps.map(a=>a.id));
+    for(const a of o.apps||[])if(a&&a.id&&!have.has(a.id)&&!(S.del||[]).includes(a.id))S.apps.push(a);
+    if(o.profile){if(!S.profile.name)S.profile.name=o.profile.name||'';if(!S.profile.since)S.profile.since=o.profile.since||'';if(!S.profile.avatar)S.profile.avatar=o.profile.avatar||''}
+    if(!(S.logos||[]).length&&Array.isArray(o.logos))S.logos=o.logos;S.seeded=true;await save()}else if(sd===null){S.seeded=true;await saveLocal(false)}}catch(e){}}
+  render()}
+async function syncNow(why){const cfg=syncCfg();if(!cfg||!DK)return;if(syncing){syncAgain=true;return}syncing=true;clearTimeout(pushTimer);setSync('busy');
+  try{for(let attempt=0;attempt<3;attempt++){
+    const vs=vault.sync||(vault.sync={});const g=await remoteGet(cfg);lastRemote=g;
+    if(g.none){const p=await remotePut(cfg,packRemote(),null);if(p.conflict)continue;Object.assign(vs,{sha:p.sha,dirty:false});writeVault(vault);break}
+    if(g.obj.salt!==vault.salt){setSync('mismatch','The synced vault is a different vault from the one on this device. On the lock screen, use “Switch to my synced vault” to use it here.');return}
+    if(g.sha!==vs.sha){const R=await decryptData(g.obj.data);const keep=S.sync;
+      if(vs.dirty){S=mergeS(S,R);S.sync=keep;S.updated=Math.max(S.updated||0,R.updated||0)+1;await saveLocal(true);const p=await remotePut(cfg,packRemote(),g.sha);if(p.conflict)continue;Object.assign(vs,{sha:p.sha,dirty:false})}
+      else{S=R;if(!(S.sync&&S.sync.token))S.sync=keep;await saveLocal(false);Object.assign(vs,{sha:g.sha,dirty:false})}
+      writeVault(vault);break}
+    if(vs.dirty){const p=await remotePut(cfg,packRemote(),g.sha);if(p.conflict)continue;Object.assign(vs,{sha:p.sha,dirty:false});writeVault(vault)}
+    break}
+    setSync(vault.sync&&vault.sync.dirty?'busy':'ok');await pullExtras(cfg)}
+  catch(e){setSync(e instanceof TypeError||navigator.onLine===false?'offline':'err',e instanceof TypeError?'No connection right now. Changes are saved on this device and will sync when you’re back online.':e.message)}
+  finally{syncing=false;if(syncAgain){syncAgain=false;setTimeout(()=>syncNow('again'),300)}}}
+function schedulePush(){if(!syncCfg())return;clearTimeout(pushTimer);setSync('busy');pushTimer=setTimeout(()=>syncNow('push'),1500)}
+function pushOnHide(){const cfg=syncCfg();if(!cfg||!DK||!vault.sync||!vault.sync.dirty||syncing||!vault.sync.sha)return;clearTimeout(pushTimer);
+  remotePut(cfg,packRemote(),vault.sync.sha,true).then(p=>{if(p&&p.sha){Object.assign(vault.sync,{sha:p.sha,dirty:false});writeVault(vault)}}).catch(()=>{})}
+
+/* ================= lock / unlock ================= */
+function show(which){for(const k of ['setup','unlock','connect'])$('#'+k+'Form').hidden=k!==which;$('#lock').style.display='grid';
+  if(which==='unlock'){$('#bioBtn').hidden=!(vault&&vault.bio&&hasPK());const p=$('#pw');p.value='';setTimeout(()=>p.focus(),50)}}
+function lock(){pushOnHide();S=null;DK=null;closeSheet();$('#app').classList.remove('on');$('#view').innerHTML='';show(vault?'unlock':'setup')}
+function enter(){$('#lock').style.display='none';$('#app').classList.add('on');tab='home';render();setSync(syncCfg()?'busy':'off');bump();if(syncCfg())syncNow('unlock');
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+const busy=(el,t)=>{el.className='msg';el.textContent=t};const fail=(el,t)=>{el.className='msg err';el.textContent=t};
+$('#setupForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#setupMsg'),a=$('#pw1').value,b=$('#pw2').value;
+  if(a.length<8)return fail(m,'Use at least 8 characters.');if(a!==b)return fail(m,'The two passwords don’t match.');busy(m,'Setting up encryption…');
+  try{const salt=rnd(16);DK=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);vault={v:1,salt:b64(salt),iter:ITER,pw:null,data:null,bio:null,sync:{}};vault.pw=await wrap(await kek(a,salt,ITER));S=fresh();await saveLocal(false);$('#pw1').value=$('#pw2').value='';m.textContent='';enter();tab='settings';render();toast('Vault created ✓ Next: turn on sync to bring in your data and daily leads.')}
+  catch(err){fail(m,'Setup failed: '+(err.message||err))}});
+$('#unlockForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#unlockMsg');busy(m,'Unlocking…');
+  try{DK=await unwrap(vault.pw,await kek($('#pw').value,unb64(vault.salt),vault.iter||ITER));await openData();m.textContent='';enter()}catch(err){DK=null;fail(m,'That password didn’t work.')}});
+$('#bioBtn').addEventListener('click',async()=>{const m=$('#unlockMsg');busy(m,'Waiting for Face ID / Touch ID…');try{await unlockBio();m.textContent='';enter()}catch(err){DK=null;fail(m,'Face ID / Touch ID didn’t unlock: '+why(err)+' Use your password instead.')}});
+$('#connectForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#connectMsg'),token=$('#ckTok').value.trim(),owner=$('#ckOwner').value.trim()||OWNER_GUESS,repo=$('#ckRepo').value.trim()||'career-command-data';
+  if(!owner)return fail(m,'Type your GitHub username under “GitHub username and repository”.');busy(m,'Downloading…');
+  try{const g=await remoteGet({token,owner,repo});if(g.none)return fail(m,'No synced vault yet. Set it up on your first device and turn on sync there.');
+    vault={v:1,salt:g.obj.salt,iter:g.obj.iter,pw:g.obj.pw,data:g.obj.data,bio:null,sync:{sha:g.sha,dirty:false}};writeVault(vault);$('#ckTok').value='';
+    show('unlock');busy($('#unlockMsg'),'Downloaded. Unlock it with your master password. Sync stays on with the key saved inside your vault.')}
+  catch(err){fail(m,err instanceof TypeError?'No connection. Try again when you’re online.':err.message)}});
+$('#bkIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const m=$('#setupMsg');
+  try{const o=JSON.parse(await f.text());if(o.app!=='career-command'||!o.salt||!o.pw||!o.data)throw new Error('This isn’t a Career Command Center backup.');vault={v:1,salt:o.salt,iter:o.iter,pw:o.pw,data:o.data,bio:null,sync:{}};writeVault(vault);show('unlock');busy($('#unlockMsg'),'Backup restored. Unlock it with the master password it was made with.')}
+  catch(err){fail(m,err.message||'That file couldn’t be read.')}});
+
+/* auto-lock */
+let idleT,bgT;function bump(){clearTimeout(idleT);if(S)idleT=setTimeout(lock,IDLE)}
+['pointerdown','keydown','scroll','touchstart'].forEach(ev=>addEventListener(ev,bump,{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pushOnHide();clearTimeout(bgT);if(S)bgT=setTimeout(lock,BG)}else{clearTimeout(bgT);if(S&&syncCfg())syncNow('visible')}});
+addEventListener('pagehide',pushOnHide);
+addEventListener('online',()=>{if(S&&syncCfg())syncNow('online')});
+
+/* start */
+if(!vault||!vault.pw)show('setup');else show('unlock');
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
