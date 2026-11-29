@@ -377,12 +377,13 @@ function render(){if(!S)return;const T=tracker(),K=summary(T),ol=openLeads().len
   $('#miniCard').innerHTML=`<h3>My search</h3>${chRing(K.rate)}<div class="st"><div>Applications sent<b>${K.sent}</b></div><div>Search day<b>${searchDay()||'—'}</b></div></div>`;
   $('#topBar').innerHTML=`<img class="av" src="${esc(avatar())}" alt=""><div class="t"><b>${esc(S.profile.name||'Career Command Center')}</b><span><span class="otw">● Open to work</span>${S.profile.since?' · since '+esc(fS(S.profile.since)):''}</span></div><button type="button" class="btn sm" data-act="lock" aria-label="Lock">${svgI('lock').replace('<svg','<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"')}</button>`;
   $('#navMob').innerHTML=nav.map(([k,l,c,cl])=>`<button type="button" data-act="tab" data-v="${k}" aria-current="${tab===k}">${svgI(k)}${k==='leads'&&ol?`<span class="dotc">${ol}</span>`:''}${k==='apps'&&K.followups?`<span class="dotc r">${K.followups}</span>`:''}<span>${l==='Add application'?'Add':l==='Applications'?'Applied':l}</span></button>`).join('');
-  const v=$('#view');
+  const v=$('#view');const keep={};v.querySelectorAll('input[id]').forEach(i=>{if(i.type!=='file'&&i.value&&i.dataset.dirty)keep[i.id]=i.value});
   if(tab==='home')v.innerHTML=viewHome(T,K,first);
   else if(tab==='leads')v.innerHTML=viewLeads();
   else if(tab==='apps')v.innerHTML=viewApps(T);
   else if(tab==='settings')v.innerHTML=viewSettings();
   else if(tab==='add'){tab='apps';openForm(null);render();return}
+  for(const[k,val]of Object.entries(keep)){const i=document.getElementById(k);if(i){i.value=val;i.dataset.dirty='1'}}
 }
 function viewHome(T,K,first){const wk=byWeek(),types=countBy(S.apps,'jobType',TYPES),st=countBy(S.apps,'status',STATUS),src=countBy(S.apps,'source',SOURCES);
   const open=T.filter(a=>!CLOSED.includes(a.status)).sort((a,b)=>(b.due-a.due)||String(a.dateApplied).localeCompare(String(b.dateApplied))).slice(0,3);
@@ -514,7 +515,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
 document.addEventListener('change',async e=>{const el=e.target;if(!S)return;
   if(el.matches('select[data-act=status]')){const a=S.apps.find(x=>x.id===el.dataset.id);if(!a)return;a.status=el.value;a.updatedAt=new Date().toISOString();await save();render();toast('Status updated ✓');return}
   if(el.id==='typeIn'){appF.type=el.value;render();return}});
-document.addEventListener('input',e=>{if(e.target.id==='qIn'){appF.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#qIn');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}}});
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#view'))e.target.dataset.dirty='1';if(e.target.id==='qIn'){appF.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#qIn');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}}});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 $('#imgIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!pendingImg||!S)return;
   try{const url=await shrink(f,pendingImg.kind==='avatar'?256:160);if(pendingImg.kind==='avatar')S.profile.avatar=url;else{S.logos=(S.logos||[]).filter(l=>!(l.keys||[]).includes(pendingImg.key));S.logos.push({keys:[pendingImg.key],src:url})}
