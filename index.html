@@ -302,7 +302,7 @@ dl{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:0;font-size:
 /* ================= basics ================= */
 const $=s=>document.querySelector(s);
 const enc=new TextEncoder(),dec=new TextDecoder();
-const KEY='careerCommand.v1',ITER=600000,IDLE=5*60*1000,BG=60*1000,DAY=864e5,FOLLOW_UP_DAYS=10;
+const KEY='careerCommand.v1',ITER=600000,IDLE=15*60*1000,BG=15*60*1000,DAY=864e5,FOLLOW_UP_DAYS=10;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 function b64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
@@ -572,7 +572,7 @@ function viewSettings(){const c=syncCfg();
      <button type="button" class="btn pri block" data-act="syncConnect">Turn on sync</button><div class="msg" id="skMsg" role="status"></div>`}</div>
    <div class="card"><div class="ch"><h2>Face ID / Touch ID</h2></div><p class="small">${vault.bio?'On for this device.':'Unlock with your face or fingerprint instead of typing your password.'}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${vault.bio?'<button type="button" class="btn" data-act="bioOff">Turn off</button>':'<button type="button" class="btn pri" data-act="bioSet">Turn on Face ID / Touch ID</button>'}</div><p class="small mute" style="margin-top:8px">${esc(bioNote||vault.bioTest||'')}</p></div>
-   <div class="card"><div class="ch"><h2>Security</h2></div><dl><dt>Encryption</dt><dd>AES-256-GCM. The key comes from your master password (PBKDF2, 600,000 rounds).</dd><dt>Saved where</dt><dd>${c?'Encrypted on this device, plus an encrypted copy in your private GitHub repository.':'Encrypted, on this device only.'}</dd><dt>Running as</dt><dd>${standalone()?'Installed app.':'Browser tab. Add it to your Home Screen or Dock so the data stays put.'}</dd><dt>Auto-lock</dt><dd>After 5 minutes idle, or 1 minute in the background.</dd><dt>App version</dt><dd>${esc(APP_VERSION)} · ${pendingVer?'<b style="color:var(--y)">New version available</b> <button type="button" class="btn sm pri" data-act="doUpdate">Update now</button>':'<button type="button" class="btn sm" data-act="checkUpd">Check for updates</button> <button type="button" class="btn sm ghost" data-act="showNews">What’s new</button>'}</dd></dl>
+   <div class="card"><div class="ch"><h2>Security</h2></div><dl><dt>Encryption</dt><dd>AES-256-GCM. The key comes from your master password (PBKDF2, 600,000 rounds).</dd><dt>Saved where</dt><dd>${c?'Encrypted on this device, plus an encrypted copy in your private GitHub repository.':'Encrypted, on this device only.'}</dd><dt>Running as</dt><dd>${standalone()?'Installed app.':'Browser tab. Add it to your Home Screen or Dock so the data stays put.'}</dd><dt>Auto-lock</dt><dd>After 15 minutes with no activity, or 15 minutes in the background.</dd><dt>App version</dt><dd>${esc(APP_VERSION)} · ${pendingVer?'<b style="color:var(--y)">New version available</b> <button type="button" class="btn sm pri" data-act="doUpdate">Update now</button>':'<button type="button" class="btn sm" data-act="checkUpd">Check for updates</button> <button type="button" class="btn sm ghost" data-act="showNews">What’s new</button>'}</dd></dl>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn" data-act="backup">Download encrypted backup</button><button type="button" class="btn danger" data-act="wipe">Erase this device</button></div></div>
   </div>`}
 const standalone=()=>window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -783,8 +783,9 @@ function openAsk(){$('#sheetIn').innerHTML=`<div class="ch"><h2>💬 Ask Claude<
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
 
 /* ================= refresh + auto-update ================= */
-const APP_VERSION='2026-11-30.6';
+const APP_VERSION='2026-11-30.7';
 const WHATS_NEW=[
+ ['2026-11-30.7',['🔒 Auto-lock is now 15 minutes, both when you\u2019re not using the app and after you switch away from it.']],
  ['2026-11-30.6',['💼 New Contract work tab: contract roles, independent (1099) work and quick money you can start now, with a short guide to working for yourself and setting up an LLC.']],
  ['2026-11-30.5',['🔦 Sign-in screen fits on one screen with no scrolling, and the smaller sign-in box sits below the lighthouse.']],
  ['2026-11-30.4',['🔦 New sign-in screen: the gold lighthouse is now the backdrop, on wet glossy black, with a bigger, easier-to-read title.']],
