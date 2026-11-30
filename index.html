@@ -17,6 +17,7 @@
 <style>
 :root{--bg:#1d1f23;--side:#24272c;--card:#2a2d32;--soft:rgba(242,243,245,.08);--line:#363a40;--fg:#f2f3f5;--mut:#a1a7ad;--g:#16b386;--b:#3b78ff;--r:#f24b3a;--y:#f5a524;--p:#9b7bff;--paper:#f4f5f3;--ink:#1d1f23;--rad:20px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -669,8 +670,9 @@ function openAsk(){$('#sheetIn').innerHTML=`<div class="ch"><h2>💬 Ask Claude<
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
 
 /* ================= refresh + auto-update ================= */
-const APP_VERSION='2026-11-29.6';
+const APP_VERSION='2026-11-29.7';
 const WHATS_NEW=[
+ ['2026-11-29.7',['🔧 Fixed: the Face ID button no longer shows on the lock screen before Face ID is set up.']],
  ['2026-11-29.6',['📋 Settings → Sync has a “Copy my key” button, so adding your iPhone is just copy and paste.']],
  ['2026-11-29.5',['🔑 Setting up a new device? The lock screen now leads with “Use my synced vault”.','⚠️ If a device ever has the wrong vault, Settings shows a one-tap “Switch to my synced vault” button.']],
  ['2026-11-29.4',['🏛️ New logo: a classic gold lighthouse emblem on glossy black.']],
