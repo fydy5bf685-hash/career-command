@@ -76,7 +76,7 @@ input::placeholder,textarea::placeholder{color:#6e757c}
 .navb[aria-current=true]{background:var(--g);color:#fff}
 .navb svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .cnt{margin-left:auto;min-width:20px;height:20px;border-radius:6px;background:var(--g);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
-.cnt.r{background:var(--r)}.cnt.b{background:var(--b)}
+.cnt.r{background:var(--r)}.cnt.b{background:var(--b)}.cnt.g{background:var(--g)}
 .navb[aria-current=true] .cnt{background:rgba(255,255,255,.25)}
 .mini{margin-top:auto;background:var(--soft);border-radius:18px;padding:14px;display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center}
 .mini h3{font-size:14px;grid-column:1/-1}
@@ -170,6 +170,8 @@ svg text{font-family:inherit}
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
 .tools input{flex:1 1 220px;width:auto}.tools select{flex:0 1 200px;width:auto}
 .leads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.guide{margin:0 0 14px;padding:14px 18px}.guide summary{cursor:pointer;list-style:none}.guide summary::-webkit-details-marker{display:none}.guide ul{margin:12px 0 0;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.45}.guide li b{color:var(--fg)}
+.mob .dotc.g{background:var(--g)}
 .lead{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .lead.pick{box-shadow:inset 0 0 0 2px var(--g)}.lead.saved{box-shadow:inset 0 0 0 2px var(--y)}.lead.done{opacity:.72}
 .lt{display:flex;gap:12px;align-items:flex-start}
@@ -323,7 +325,7 @@ const C={g:'#16b386',b:'#3b78ff',r:'#f24b3a',y:'#f5a524',p:'#9b7bff',c:'#5ad1e6'
 const stColor=s=>({Applied:C.b,Screening:C.y,Interviewing:C.p,Offer:C.g,Rejected:C.r}[s]||'#7d8590');
 const COACH=['You built Ring’s camera rigs from scratch with no blueprint. You can build this next chapter the same way.','Every application is a rep. The offer comes from the reps you don’t skip.','A rejection is still a reply. It means you’re in the game.','Most people never follow up. Do it, and you’re already ahead of them.','You saved Ring about $35K in year one and took Smart Eyewear’s usable data from 35% to 95%+. Lead with that.','Small, steady progress beats a perfect plan. Send one more today.','You’ve led crews, trained teams and finished ahead of deadline. Employers are looking for exactly that.','Rest counts too. A clear head interviews better than a tired one.'];
 const BADGE=[['#16b386','#fff'],['#3b78ff','#fff'],['#f24b3a','#fff'],['#f5a524','#1d1f23'],['#9b7bff','#fff'],['#f4f5f3','#1d1f23']];
-const IC={home:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',leads:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',apps:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9h8M8 13h8M8 17h5"/>',add:'<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',settings:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
+const IC={gigs:'<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 13h17M12 12v2"/>',home:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',leads:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',apps:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9h8M8 13h8M8 17h5"/>',add:'<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',settings:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
 IC.ask='<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/>';IC.refresh='<path d="M20 11a8 8 0 0 0-14.9-3.8M4 4v4h4M4 13a8 8 0 0 0 14.9 3.8M20 20v-4h-4"/>';
 const svgI=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 
@@ -428,15 +430,17 @@ function setTab(t){tab=t;render();window.scrollTo(0,0)}
 function render(){if(!S)return;const T=tracker(),K=summary(T),ol=openLeads().length;
   const first=(S.profile.name||'').split(' ')[0];
   $('#meSide').innerHTML=`<img class="av" src="${esc(avatar())}" alt=""><div><div class="nm">${esc(S.profile.name||'Your name')}</div><div class="sub"><span class="otw">● Open to work</span>${S.profile.since?'<br>since '+esc(fS(S.profile.since)):''}</div></div>`;
-  const nav=[['home','Overview'],['leads','Job leads',ol,'b'],['apps','Applications',K.sent,''],['add','Add application'],['settings','Settings']];
+  const gn=gigLeads().filter(l=>leadSt(l.id).status!=='applied').length;
+  const nav=[['home','Overview'],['leads','Job leads',ol,'b'],['gigs','Contract work',gn,'g'],['apps','Applications',K.sent,''],['add','Add application'],['settings','Settings']];
   $('#navSide').innerHTML=nav.map(([k,l,c,cl])=>`<button type="button" class="navb" data-act="tab" data-v="${k}" aria-current="${tab===k}">${svgI(k)}<span>${l}</span>${c!=null?`<span class="cnt ${cl||''}">${c}</span>`:''}</button>`).join('')+(K.followups?`<button type="button" class="navb" data-act="dueFilter">${svgI('lock').replace(IC.lock,'<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5"/>')}<span>Follow-ups due</span><span class="cnt r">${K.followups}</span></button>`:'');
   $('#miniCard').innerHTML=`<h3>My search</h3>${chRing(K.rate)}<div class="st"><div>Applications sent<b>${K.sent}</b></div><div>Search day<b>${searchDay()||'—'}</b></div></div>`;
   $('#topBar').innerHTML=`<img class="av" src="${esc(avatar())}" alt=""><div class="t"><b>${esc(S.profile.name||'Career Command Center')}</b><span><span class="otw">● Open to work</span>${S.profile.since?' · since '+esc(fS(S.profile.since)):''}</span></div>${toolbar(false)}`;
   $('#dTop').innerHTML=`<div class="dsync"><span class="sdot ${esc(syncState.status)}"></span><span id="dSync">${esc(syncLine())}</span></div>${toolbar(true)}`;
-  $('#navMob').innerHTML=nav.map(([k,l,c,cl])=>`<button type="button" data-act="tab" data-v="${k}" aria-current="${tab===k}">${svgI(k)}${k==='leads'&&ol?`<span class="dotc">${ol}</span>`:''}${k==='apps'&&K.followups?`<span class="dotc r">${K.followups}</span>`:''}<span>${l==='Add application'?'Add':l==='Applications'?'Applied':l}</span></button>`).join('');
+  $('#navMob').innerHTML=nav.map(([k,l,c,cl])=>`<button type="button" data-act="tab" data-v="${k}" aria-current="${tab===k}">${svgI(k)}${k==='leads'&&ol?`<span class="dotc">${ol}</span>`:''}${k==='gigs'&&gn?`<span class="dotc g">${gn}</span>`:''}${k==='apps'&&K.followups?`<span class="dotc r">${K.followups}</span>`:''}<span>${l==='Add application'?'Add':l==='Applications'?'Applied':l==='Contract work'?'Contract':l}</span></button>`).join('');
   const v=$('#view');const keep={};v.querySelectorAll('input[id]').forEach(i=>{if(i.type!=='file'&&i.value&&i.dataset.dirty)keep[i.id]=i.value});
   if(tab==='home')v.innerHTML=viewHome(T,K,first);
   else if(tab==='leads')v.innerHTML=viewLeads();
+  else if(tab==='gigs')v.innerHTML=viewGigs();
   else if(tab==='apps')v.innerHTML=viewApps(T);
   else if(tab==='settings')v.innerHTML=viewSettings();
   else if(tab==='add'){tab='apps';openForm(null);render();return}
@@ -464,14 +468,14 @@ function viewHome(T,K,first){const wk=byWeek(),types=countBy(S.apps,'jobType',TY
     <div class="remind">💪 ${esc(coach)}</div>
     ${latest?`<div class="h3">Latest application</div><div class="person" style="background:var(--soft)">${logo(latest.company,44)}<div style="min-width:0"><div class="pn">${esc(latest.company)}</div><div class="ps">${esc(latest.role)} · ${esc(fS(latest.dateApplied))}</div></div><button type="button" class="ibtn" data-act="edit" data-id="${esc(latest.id)}" aria-label="Edit">✎</button></div>`:''}</div>
   </div>`}
-const LCATS=[['','All'],['job','🏢 Bay Area jobs'],['remote','🌐 Remote jobs'],['quick','💵 Quick money']];
-const CATLBL={job:'🏢 Bay Area job',remote:'🌐 Remote job',annotation:'💵 Quick money · AI training',quick:'💵 Quick money · Paid studies'};
+const LCATS=[['','All'],['job','🏢 Bay Area jobs'],['remote','🌐 Remote jobs'],['contract','💼 Contract & 1099'],['quick','💵 Quick money']];
+const CATLBL={contract:'💼 Contract / 1099',job:'🏢 Bay Area job',remote:'🌐 Remote job',annotation:'💵 Quick money · AI training',quick:'💵 Quick money · Paid studies'};
 const lcat=l=>l.category||(/remote/i.test(l.location||'')?'remote':'job');
 const lgroup=l=>{const c=lcat(l);return c==='annotation'?'quick':c};
 const num=v=>{const n=Number(v);return isFinite(n)&&v!==''&&v!=null?Math.max(0,Math.min(100,Math.round(n))):null};
 const scColor=v=>v>=70?C.g:v>=40?C.y:C.r;
 function scoreBox(label,v,tip){return v==null?'':`<div class="sc" title="${esc(tip)}"><div class="sl"><span>${label}</span><b>${v}%</b></div><div class="sb"><i style="width:${v}%;background:${scColor(v)}"></i></div></div>`}
-const IND_ICON={'Robotics':'🤖','Autonomous vehicles & drones':'🚗','AI data':'🧠','Tech':'💻','Logistics & transportation':'🚚','Construction & infrastructure':'🏗️','Utilities & energy':'⚡','Healthcare & research':'🏥','Government':'🏛️','Facilities':'🏢','Security':'🛡️','Events & production':'🎪','Field research':'📋','Training & community':'🥊','AI training gigs':'🏷️','Paid studies & surveys':'🎙️'};
+const IND_ICON={'Robotics':'🤖','Autonomous vehicles & drones':'🚗','AI data':'🧠','Tech':'💻','Logistics & transportation':'🚚','Construction & infrastructure':'🏗️','Utilities & energy':'⚡','Healthcare & research':'🏥','Government':'🏛️','Facilities':'🏢','Security':'🛡️','Events & production':'🎪','Field research':'📋','Training & community':'🥊','AI training gigs':'🏷️','Paid studies & surveys':'🎙️','Expert consulting':'🎓','Home services':'🛠️','Field service':'🧰'};
 function lind(l){if(l.industry)return l.industry;const c=lcat(l);if(c==='annotation')return'AI training gigs';if(c==='quick')return'Paid studies & surveys';
   const m=String(l.why||'').match(/^\[([^\]]+)\]/);const t=(m?m[1]:'').toLowerCase();
   if(/construct|infra/.test(t))return'Construction & infrastructure';if(/logist|transport|warehouse|auto/.test(t))return'Logistics & transportation';if(/health|clinic|bio/.test(t))return'Healthcare & research';
@@ -482,11 +486,11 @@ function lcity(l){const loc=String(l.location||'');if(/^remote/i.test(loc))retur
 let leadC='',leadSort='top',leadInd='',leadJT='',leadCity='',leadGroup='industry';const leadClosed=new Set();
 function leadCard(l){const s=leadSt(l.id),done=s.status==='applied',u=safeUrl(l.link);const ind=lind(l);
    return`<div class="lead ${s.saved?'saved':l.topPick&&!done?'pick':''} ${done?'done':''}"><div class="lt">${logo(l.company,40)}<div style="min-width:0"><div class="ti">${esc(l.title)}</div><div class="co">${esc([l.company,l.location].filter(Boolean).join(' · '))}</div></div>${l.topPick&&!done?'<span class="badge">⭐ Top pick</span>':''}<button type="button" class="star" data-act="star" data-id="${esc(l.id)}" aria-pressed="${!!s.saved}" aria-label="${s.saved?'Remove from saved':'Save this lead'}">${s.saved?'★':'☆'}</button></div>
-    ${num(l.fit)!=null||num(l.hireChance)!=null?`<div class="scores">${scoreBox('Fit for you',num(l.fit),'How well this matches your experience (estimate)')}${scoreBox(lgroup(l)==='quick'?'Chance of paid work':'Hire chance',num(l.hireChance),'Rough estimate based on fit, seniority, competition and how old the posting is')}</div>`:''}
+    ${num(l.fit)!=null||num(l.hireChance)!=null?`<div class="scores">${scoreBox('Fit for you',num(l.fit),'How well this matches your experience (estimate)')}${scoreBox(lgroup(l)==='quick'||l.subtype==='platform'?'Chance of paid work':'Hire chance',num(l.hireChance),'Rough estimate based on fit, seniority, competition and how old the posting is')}</div>`:''}
     ${l.scoreNote?`<div class="snote">📊 ${esc(l.scoreNote)} <i>(estimate)</i></div>`:''}
     <div class="tags"><span class="cat">${CATLBL[lcat(l)]||''}</span><span>${IND_ICON[ind]||'🏷️'} ${esc(ind)}</span>${l.jobType?`<span>${esc(l.jobType)}</span>`:''}<span>${esc(l.pay||'Pay not listed')}</span>${l.postedDate?`<span>Posted ${esc(fS(l.postedDate))}</span>`:''}${l.deadline?`<span class="dl">Closes ${esc(fS(l.deadline))}</span>`:''}${l.foundOn?`<span>via ${esc(l.foundOn)}</span>`:''}</div>
     ${l.why?`<div class="why">${esc(String(l.why).replace(/^\[[^\]]+\]\s*/,''))}</div>`:''}
-    <div class="acts">${u?`<a class="btn pri sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Apply ↗</a>`:''}${done?'<span class="applied">✓ Applied</span>':`<button type="button" class="btn sm" data-act="markApplied" data-id="${esc(l.id)}">✓ Mark applied</button>`}</div></div>`}
+    <div class="acts">${u?`<a class="btn pri sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${l.subtype==='platform'?'Sign up ↗':'Apply ↗'}</a>`:''}${done?`<span class="applied">✓ ${l.subtype==='platform'?'Signed up':'Applied'}</span>`:`<button type="button" class="btn sm" data-act="markApplied" data-id="${esc(l.id)}">✓ ${l.subtype==='platform'?'Mark signed up':'Mark applied'}</button>`}</div></div>`}
 function opts(list,cur,allLbl){return`<option value="">${allLbl}</option>`+list.map(([v,n])=>`<option value="${esc(v)}" ${cur===v?'selected':''}>${esc(v)} (${n})</option>`).join('')}
 function countsBy(list,fn,order){const m=new Map();list.forEach(l=>{const k=fn(l);m.set(k,(m.get(k)||0)+1)});const keys=[...m.keys()].sort((a,b)=>order?((order.indexOf(a)+1||99)-(order.indexOf(b)+1||99)):(m.get(b)-m.get(a))||a.localeCompare(b));return keys.map(k=>[k,m.get(k)])}
 function viewLeads(){const all=S.leads.slice(),f=leadF;const rank=l=>{const s=leadSt(l.id);return(s.status==='applied'?0:2)+(l.topPick&&s.status!=='applied'?2:0)+(s.saved?1:0)};
@@ -495,7 +499,7 @@ function viewLeads(){const all=S.leads.slice(),f=leadF;const rank=l=>{const s=le
   const rows=base.filter(l=>(!leadInd||lind(l)===leadInd)&&(!leadJT||ljt(l)===leadJT)&&(!leadCity||lcity(l)===leadCity))
     .sort((a,b)=>leadSort==='top'?((rank(b)-rank(a))||String(b.foundDate||'').localeCompare(String(a.foundDate||''))):((sk(b)-sk(a))||(rank(b)-rank(a))));
   const n=openLeads().length,active=leadInd||leadJT||leadCity||leadC||f;
-  const GB={industry:[lind,null,k=>(IND_ICON[k]||'🏷️')+' '+k],jobtype:[ljt,JT_ORDER,k=>'🕒 '+k],city:[lcity,null,k=>(k==='Remote'?'🌐 ':'📍 ')+k],type:[l=>lgroup(l),['job','remote','quick'],k=>({job:'🏢 Bay Area jobs',remote:'🌐 Remote jobs',quick:'💵 Quick money'})[k]||k]};
+  const GB={industry:[lind,null,k=>(IND_ICON[k]||'🏷️')+' '+k],jobtype:[ljt,JT_ORDER,k=>'🕒 '+k],city:[lcity,null,k=>(k==='Remote'?'🌐 ':'📍 ')+k],type:[l=>lgroup(l),['job','remote','contract','quick'],k=>({job:'🏢 Bay Area jobs',remote:'🌐 Remote jobs',contract:'💼 Contract & 1099',quick:'💵 Quick money'})[k]||k]};
   let body='';
   if(!rows.length)body=`<p class="empty">${active?'No leads match these filters. <button type="button" class="linkbtn" data-act="leadClear">Clear filters</button>':S.sync.token?'No leads yet. Your daily search adds fresh matches every morning.':'Turn on sync in Settings to receive your daily job leads here.'}</p>`;
   else if(leadGroup==='none')body=`<div class="leads">${rows.map(leadCard).join('')}</div>`;
@@ -513,6 +517,31 @@ function viewLeads(){const all=S.leads.slice(),f=leadF;const rank=l=>{const s=le
    ${active?'<button type="button" class="btn sm" data-act="leadClear">✕ Clear filters</button>':''}
   </div>
   <p class="small mute" style="margin:0 0 12px">Showing <b style="color:var(--fg)">${rows.length}</b> of ${all.length} leads</p>
+  ${body}`}
+const gigLeads=()=>S.leads.filter(l=>{const g=lgroup(l);return g==='contract'||g==='quick'});
+let gigF='';
+function viewGigs(){const all=gigLeads(),f=gigF;
+  const keep=l=>{const s=leadSt(l.id);return!f||(f==='saved'?s.saved:f==='applied'?s.status==='applied':s.status!=='applied')};
+  const ord=l=>{const s=leadSt(l.id);return(s.status==='applied'?0:4)+(s.saved?2:0)+((num(l.fit)??0)*(num(l.hireChance)??0))/10000};
+  const sec=[['💼 Contract & 1099 roles','Paid hourly or per job through an agency or as an independent contractor. Many start within days.',l=>lgroup(l)==='contract'&&l.subtype!=='platform'],
+    ['🧰 Work for yourself','Sign up once, then take paid calls, jobs or clients when it suits you. Good to set up now, alongside your job search.',l=>lgroup(l)==='contract'&&l.subtype==='platform'],
+    ['💵 Quick money','Paid studies, focus groups, surveys and AI-training work.',l=>lgroup(l)==='quick']];
+  const n=all.filter(l=>leadSt(l.id).status!=='applied').length;
+  const body=sec.map(([h,sub,fn])=>{const rows=all.filter(fn).filter(keep).sort((a,b)=>ord(b)-ord(a));const key='gig:'+h,open=!leadClosed.has(key);
+    return`<section class="lgrp"><button type="button" class="lgh" data-act="lgToggle" data-v="${esc(key)}" aria-expanded="${open}"><span class="chev">${open?'▾':'▸'}</span><span>${h}</span><span class="cnt g">${rows.length}</span></button>${open?`<p class="small mute" style="margin:0 0 10px">${sub}</p>${rows.length?`<div class="leads">${rows.map(leadCard).join('')}</div>`:'<p class="empty">Nothing here yet. Your morning search adds new ones every day.</p>'}`:''}</section>`}).join('');
+  return`<div class="head"><div><h1>💼 Contract work</h1><p>Contract roles, independent (1099) work and quick money you can start now, alongside your job search. New ones are added every morning.</p></div><span class="tag">${n} to try</span></div>
+  <details class="card guide"><summary><b>🧾 Working for yourself: the basics</b> <span class="small mute">· tap to open</span></summary>
+   <ul>
+    <li><b>You don't need an LLC to start.</b> As a sole proprietor you can take 1099 work under your own name. Get a free EIN from the IRS (irs.gov) so you don't have to hand clients your Social Security number.</li>
+    <li><b>Some work needs a local business license.</b> TaskRabbit in California asks for one, for example. Apply with your city (San Bruno).</li>
+    <li><b>A California LLC costs about $890 the first year:</b> $70 to file, $20 for the Statement of Information, and an $800 annual tax that's due from the first year. It's mainly worth it once the work is steady or a client asks for it.</li>
+    <li><b>Set money aside for taxes.</b> Nothing is withheld on 1099 pay, and self-employment tax alone is 15.3%. Many people save about 25–30% of each payment and pay quarterly estimates. A tax preparer can tell you your exact number.</li>
+    <li><b>Keep receipts and a mileage log.</b> Business miles, tools and gear can lower your taxes.</li>
+    <li><b>Check your Amazon paperwork first.</b> You're on Amazon's payroll until your separation day, so check your separation letter for any rules on outside work, and never share Amazon confidential information, including on expert calls.</li>
+    <li><b>Unemployment:</b> if you claim later, report all contract and gig earnings to EDD for the week you earn them.</li>
+    <li><b>Avoid scams.</b> Never pay to get work (beyond a known platform's sign-up fee), deposit a check to buy "equipment", or give bank details before a signed agreement.</li>
+   </ul><p class="small mute" style="margin:6px 0 0">General information, not tax or legal advice.</p></details>
+  <div class="segs">${[['','All'],['saved','★ Saved'],['open','Not tried yet'],['applied','✓ Applied / signed up']].map(([k,l])=>`<button type="button" class="seg" data-act="gigF" data-v="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
   ${body}`}
 function viewApps(T){const q=appF.q.trim().toLowerCase();
   const rows=T.filter(a=>{const f=appF.status;const okS=!f||(f==='__heard'?HEARD.includes(a.status):f==='__due'?a.due:f==='__active'?!CLOSED.includes(a.status):a.status===f);
@@ -582,6 +611,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(a==='hideConnect'){show(vault?'unlock':'setup');return}
   if(!S)return;
   if(a==='tab'){setTab(b.dataset.v);return}
+  if(a==='gigF'){gigF=b.dataset.v;render();return}
   if(a==='add'){openForm(null);return}
   if(a==='edit'){openForm(id);return}
   if(a==='closeSheet'){closeSheet();return}
@@ -753,8 +783,9 @@ function openAsk(){$('#sheetIn').innerHTML=`<div class="ch"><h2>💬 Ask Claude<
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
 
 /* ================= refresh + auto-update ================= */
-const APP_VERSION='2026-11-30.5';
+const APP_VERSION='2026-11-30.6';
 const WHATS_NEW=[
+ ['2026-11-30.6',['💼 New Contract work tab: contract roles, independent (1099) work and quick money you can start now, with a short guide to working for yourself and setting up an LLC.']],
  ['2026-11-30.5',['🔦 Sign-in screen fits on one screen with no scrolling, and the smaller sign-in box sits below the lighthouse.']],
  ['2026-11-30.4',['🔦 New sign-in screen: the gold lighthouse is now the backdrop, on wet glossy black, with a bigger, easier-to-read title.']],
  ['2026-11-30.3',['📲 Career HQ now checks in when it receives new leads, so your daily Claude report can confirm whether today\u2019s listings are showing on your Mac and iPhone.']],
