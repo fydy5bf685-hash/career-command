@@ -665,8 +665,9 @@ function openAsk(){$('#sheetIn').innerHTML=`<div class="ch"><h2>💬 Ask Claude<
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
 
 /* ================= refresh + auto-update ================= */
-const APP_VERSION='2026-11-29.3';
+const APP_VERSION='2026-11-29.4';
 const WHATS_NEW=[
+ ['2026-11-29.4',['🏛️ New logo: a classic gold lighthouse emblem on glossy black.']],
  ['2026-11-29.3',['🔔 Update alerts: a banner tells you when a new version is ready, and a yellow dot appears on the 🔄 button.','✨ After an update, this “What’s new” note shows you what changed.','🛡️ Settings shows your app version, with a “Check for updates” button.']],
  ['2026-11-29.2',['💬 Ask Claude, 🔄 Refresh, 🛡️ Security and 🔒 Lock buttons at the top right.','⚡ Auto-refresh: changes upload in under a second, and the app checks for updates from your other device every 45 seconds.','🤝 Typing is never interrupted by a refresh.']]];
 let refreshing=false,pendingVer=null,needRender=false,updSnooze=0;
