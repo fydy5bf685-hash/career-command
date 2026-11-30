@@ -172,6 +172,7 @@ svg text{font-family:inherit}
 .leads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
 .guide{margin:0 0 14px;padding:14px 18px}.guide summary{cursor:pointer;list-style:none}.guide summary::-webkit-details-marker{display:none}.guide ul{margin:12px 0 0;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.45}.guide li b{color:var(--fg)}
 .mob .dotc.g{background:var(--g)}
+.idea .ie{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:22px;flex:none}.ip{font-size:13.5px;line-height:1.45;color:var(--mut)}.ip b{color:var(--fg);font-weight:600;margin-right:4px}.ip.warn{color:#f0c879}.isteps{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px;line-height:1.45}.idea .btn{align-self:flex-start}
 .lead{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .lead.pick{box-shadow:inset 0 0 0 2px var(--g)}.lead.saved{box-shadow:inset 0 0 0 2px var(--y)}.lead.done{opacity:.72}
 .lt{display:flex;gap:12px;align-items:flex-start}
@@ -325,7 +326,7 @@ const C={g:'#16b386',b:'#3b78ff',r:'#f24b3a',y:'#f5a524',p:'#9b7bff',c:'#5ad1e6'
 const stColor=s=>({Applied:C.b,Screening:C.y,Interviewing:C.p,Offer:C.g,Rejected:C.r}[s]||'#7d8590');
 const COACH=['You built Ring’s camera rigs from scratch with no blueprint. You can build this next chapter the same way.','Every application is a rep. The offer comes from the reps you don’t skip.','A rejection is still a reply. It means you’re in the game.','Most people never follow up. Do it, and you’re already ahead of them.','You saved Ring about $35K in year one and took Smart Eyewear’s usable data from 35% to 95%+. Lead with that.','Small, steady progress beats a perfect plan. Send one more today.','You’ve led crews, trained teams and finished ahead of deadline. Employers are looking for exactly that.','Rest counts too. A clear head interviews better than a tired one.'];
 const BADGE=[['#16b386','#fff'],['#3b78ff','#fff'],['#f24b3a','#fff'],['#f5a524','#1d1f23'],['#9b7bff','#fff'],['#f4f5f3','#1d1f23']];
-const IC={gigs:'<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 13h17M12 12v2"/>',home:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',leads:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',apps:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9h8M8 13h8M8 17h5"/>',add:'<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',settings:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
+const IC={ideas:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',gigs:'<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 13h17M12 12v2"/>',home:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',leads:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',apps:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9h8M8 13h8M8 17h5"/>',add:'<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',settings:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
 IC.ask='<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/>';IC.refresh='<path d="M20 11a8 8 0 0 0-14.9-3.8M4 4v4h4M4 13a8 8 0 0 0 14.9 3.8M20 20v-4h-4"/>';
 const svgI=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 
@@ -431,16 +432,17 @@ function render(){if(!S)return;const T=tracker(),K=summary(T),ol=openLeads().len
   const first=(S.profile.name||'').split(' ')[0];
   $('#meSide').innerHTML=`<img class="av" src="${esc(avatar())}" alt=""><div><div class="nm">${esc(S.profile.name||'Your name')}</div><div class="sub"><span class="otw">● Open to work</span>${S.profile.since?'<br>since '+esc(fS(S.profile.since)):''}</div></div>`;
   const gn=gigLeads().filter(l=>leadSt(l.id).status!=='applied').length;
-  const nav=[['home','Overview'],['leads','Job leads',ol,'b'],['gigs','Contract work',gn,'g'],['apps','Applications',K.sent,''],['add','Add application'],['settings','Settings']];
+  const nav=[['home','Overview'],['leads','Job leads',ol,'b'],['gigs','Contract work',gn,'g'],['ideas','Business ideas'],['apps','Applications',K.sent,''],['add','Add application'],['settings','Settings']];
   $('#navSide').innerHTML=nav.map(([k,l,c,cl])=>`<button type="button" class="navb" data-act="tab" data-v="${k}" aria-current="${tab===k}">${svgI(k)}<span>${l}</span>${c!=null?`<span class="cnt ${cl||''}">${c}</span>`:''}</button>`).join('')+(K.followups?`<button type="button" class="navb" data-act="dueFilter">${svgI('lock').replace(IC.lock,'<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5"/>')}<span>Follow-ups due</span><span class="cnt r">${K.followups}</span></button>`:'');
   $('#miniCard').innerHTML=`<h3>My search</h3>${chRing(K.rate)}<div class="st"><div>Applications sent<b>${K.sent}</b></div><div>Search day<b>${searchDay()||'—'}</b></div></div>`;
   $('#topBar').innerHTML=`<img class="av" src="${esc(avatar())}" alt=""><div class="t"><b>${esc(S.profile.name||'Career Command Center')}</b><span><span class="otw">● Open to work</span>${S.profile.since?' · since '+esc(fS(S.profile.since)):''}</span></div>${toolbar(false)}`;
   $('#dTop').innerHTML=`<div class="dsync"><span class="sdot ${esc(syncState.status)}"></span><span id="dSync">${esc(syncLine())}</span></div>${toolbar(true)}`;
-  $('#navMob').innerHTML=nav.map(([k,l,c,cl])=>`<button type="button" data-act="tab" data-v="${k}" aria-current="${tab===k}">${svgI(k)}${k==='leads'&&ol?`<span class="dotc">${ol}</span>`:''}${k==='gigs'&&gn?`<span class="dotc g">${gn}</span>`:''}${k==='apps'&&K.followups?`<span class="dotc r">${K.followups}</span>`:''}<span>${l==='Add application'?'Add':l==='Applications'?'Applied':l==='Contract work'?'Contract':l}</span></button>`).join('');
+  $('#navMob').innerHTML=nav.filter(([k])=>k!=='add').map(([k,l,c,cl])=>`<button type="button" data-act="tab" data-v="${k}" aria-current="${tab===k}">${svgI(k)}${k==='leads'&&ol?`<span class="dotc">${ol}</span>`:''}${k==='gigs'&&gn?`<span class="dotc g">${gn}</span>`:''}${k==='apps'&&K.followups?`<span class="dotc r">${K.followups}</span>`:''}<span>${l==='Add application'?'Add':l==='Applications'?'Applied':l==='Contract work'?'Contract':l==='Business ideas'?'Ideas':l}</span></button>`).join('');
   const v=$('#view');const keep={};v.querySelectorAll('input[id]').forEach(i=>{if(i.type!=='file'&&i.value&&i.dataset.dirty)keep[i.id]=i.value});
   if(tab==='home')v.innerHTML=viewHome(T,K,first);
   else if(tab==='leads')v.innerHTML=viewLeads();
   else if(tab==='gigs')v.innerHTML=viewGigs();
+  else if(tab==='ideas')v.innerHTML=viewIdeas();
   else if(tab==='apps')v.innerHTML=viewApps(T);
   else if(tab==='settings')v.innerHTML=viewSettings();
   else if(tab==='add'){tab='apps';openForm(null);render();return}
@@ -543,6 +545,105 @@ function viewGigs(){const all=gigLeads(),f=gigF;
    </ul><p class="small mute" style="margin:6px 0 0">General information, not tax or legal advice.</p></details>
   <div class="segs">${[['','All'],['saved','★ Saved'],['open','Not tried yet'],['applied','✓ Applied / signed up']].map(([k,l])=>`<button type="button" class="seg" data-act="gigF" data-v="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
   ${body}`}
+const IDEAS=[
+ {id:'junk',e:'🚛',n:'Junk removal & hauling',fit:90,speed:'Days',cost:'Low',
+  why:'You already own a pickup and tools. People pay to have old furniture, yard waste and garage clutter hauled away, and demand is steady all year.',
+  price:'Charge by how much of your truck bed a job fills (¼, ½, full load), plus disposal fees. Check local competitors on Yelp and Thumbtack to set your rates.',
+  lic:'City business license (San Bruno) and liability insurance. Some cities, including San Francisco, have their own hauling rules, so check before working there.',
+  steps:['Get your San Bruno business license and a basic general liability policy.','Find your nearest transfer station and its dump fees, and price them into every quote.','Post on Nextdoor, Facebook Marketplace, Yelp and Thumbtack with before/after photos; ask every customer for a review.'],
+  watch:'Never dump illegally, and keep receipts from the transfer station. Heavy items (appliances, hot tubs) can need special disposal.'},
+ {id:'moves',e:'📦',n:'Small moves & furniture delivery',fit:88,speed:'Days',cost:'Low',
+  why:'Your truck plus your strength and organization skills. Apps send you jobs while you build your own customer list.',
+  price:'GoShare lists average pickup-truck earnings around $42/hr (standard) to $56/hr (large pickup). Your own customers can pay more.',
+  lic:'Apps treat you as a 1099 contractor and handle the booking. For your own customers, a business license and insurance.',
+  steps:['Sign up for GoShare (about a $49 background check) and Lugg; keep both apps on.','Offer Facebook Marketplace and IKEA pickup-and-deliver for neighbors.','Carry moving blankets, straps and a dolly so you can take bigger jobs.'],
+  watch:'Moving full households for pay can need a state household-goods mover permit; stick to item delivery and small loads unless you get one.'},
+ {id:'lights',e:'🎄',n:'Holiday light installation',fit:80,speed:'This month',cost:'Medium',
+  why:'It is peak season right now. You are comfortable on ladders and with wiring and mounting gear, and there are take-downs to do in January.',
+  price:'Installers report about $2–$5 per foot to hang a customer’s own lights, and $7–$12 per foot when they supply the lights.',
+  lic:'Business license and liability insurance (roof and ladder work). No contractor license for plug-in decorative lighting under the $1,000 rule.',
+  steps:['Start with labor-only jobs using the customer’s lights, so you don’t have to buy stock yet.','Post a simple price per foot on Nextdoor and in local Facebook groups.','Book January take-downs and next season’s installs while you are on site.'],
+  watch:'Roof safety first: use a sturdy ladder and stabilizer, and skip steep or wet roofs.'},
+ {id:'cams',e:'📹',n:'Security camera & smart-home installs',fit:92,speed:'1–2 weeks',cost:'Low',
+  why:'This is your Amazon Ring expertise: mounting cameras, aiming them, Wi-Fi setup and troubleshooting. Homeowners buy Ring, Nest and Eufy kits and want someone to install them.',
+  price:'Price per camera or per visit; check what local installers charge on Thumbtack and Yelp.',
+  lic:'California lets you do small jobs without a contractor license if the job is under $1,000 (labor and materials), needs no permit, and you hire no helpers. Bigger low-voltage jobs need a CSLB license.',
+  steps:['Make a one-page offer: "Ring / Nest / Eufy camera installs, set up on your phone the same day."','List on Thumbtack, TaskRabbit (mounting) and Nextdoor; mention your Amazon Ring background.','Keep every job under $1,000 and permit-free unless you get licensed.'],
+  watch:'Don’t mention any Amazon-confidential details; your public job history is fine to share.'},
+ {id:'handy',e:'🛠️',n:'Handyman: mounting, assembly, small repairs',fit:85,speed:'Days',cost:'Low',
+  why:'You have tools and you build things (your Ring camera rigs). TV mounting, shelves and furniture assembly are always in demand.',
+  price:'TaskRabbit’s own guides put US averages around $34/hr for furniture assembly and $46/hr for TV mounting; you set your own rate.',
+  lic:'Under California’s minor work rule you can take jobs under $1,000 (labor and materials) with no permit and no helpers. TaskRabbit in California also needs a business license.',
+  steps:['Join TaskRabbit (one-time $25 fee) to get reviews fast.','Add your own Nextdoor and Yelp listings once you have reviews.','Keep jobs under $1,000 and avoid anything that needs a permit (electrical, plumbing changes).'],
+  watch:'Splitting a bigger job into several small invoices to stay under $1,000 is not allowed.'},
+ {id:'wash',e:'💦',n:'Pressure washing',fit:75,speed:'1–2 weeks',cost:'Medium',
+  why:'You can haul a pressure washer and surface cleaner in your truck. Driveways, patios, fences and garbage-bin areas are common jobs.',
+  price:'Price by square foot or by job; check local competitors to set rates.',
+  lic:'Business license and insurance. Bay Area stormwater rules don’t allow dirty wash water to run into storm drains, so plan to block and recover it.',
+  steps:['Rent a commercial pressure washer for your first few jobs before buying.','Learn which surfaces need low pressure (wood, siding) to avoid damage.','Post before/after photos; they sell this service.'],
+  watch:'Wash-water runoff rules are enforced; ask your city what it requires.'},
+ {id:'windows',e:'🪟',n:'Window cleaning',fit:70,speed:'Days',cost:'Low',
+  why:'Very cheap to start (squeegee, scrubber, ladder) and easy to turn into repeat monthly or quarterly customers.',
+  price:'Price per window or per house; repeat customers are where the money is.',
+  lic:'Business license and liability insurance.',
+  steps:['Start with ground-floor and single-story homes.','Offer a discount for a recurring schedule.','Bundle with gutter or pressure washing later.'],
+  watch:'Avoid second-story work until you have the right ladder setup and insurance.'},
+ {id:'yard',e:'🌿',n:'Gardening & yard maintenance',fit:70,speed:'Days',cost:'Low–Medium',
+  why:'Mowing, hedges, leaf cleanup and hauling green waste with your truck. Recurring weekly or biweekly routes give steady income.',
+  price:'Price per visit; recurring routes are the goal.',
+  lic:'Business license and insurance. Landscaping projects of $1,000 or more need a CSLB license; routine maintenance under that is fine.',
+  steps:['Buy battery-powered tools: California no longer allows the sale of most new gas-powered small engines like mowers and leaf blowers.','Sign up a few neighbors on a recurring route.','Offer seasonal cleanups and green-waste hauling with your truck.'],
+  watch:'Price in green-waste disposal fees.'},
+ {id:'coach',e:'🥊',n:'Private kickboxing & boxing coaching',fit:85,speed:'1–2 weeks',cost:'Low',
+  why:'You were a head kickboxing coach for 8 years. People pay for 1-on-1 or small-group sessions at home, in garages or in parks.',
+  price:'Price per session or in 5- and 10-session packs; check local trainers’ rates.',
+  lic:'Business license and liability insurance. A personal-training certification and CPR/AED are strongly recommended, and some apps (like MONTRA) require them. Parks may need a permit for group classes.',
+  steps:['Get CPR/AED certified (a few hours) and look into a personal-training certification.','Offer a free first session to friends and former students for reviews.','Post short training clips on Instagram and TikTok to bring in clients.'],
+  watch:'Have clients sign a simple liability waiver.'},
+ {id:'drone',e:'🛸',n:'Drone photos, mapping & inspections',fit:70,speed:'2–6 weeks',cost:'Medium',
+  why:'You have run sensors, cameras and data collection. Drone work includes real estate photos, roof and solar inspections, and construction progress mapping, and it can also lead to drone delivery pilot jobs in Mountain View.',
+  price:'Price per property or per project.',
+  lic:'Any paid drone flight needs an FAA Part 107 remote pilot certificate: about $175 for the knowledge test, then a $5 drone registration.',
+  steps:['Study for Part 107 (free FAA materials are enough for many people) and book the test.','Start with real-estate agents and roofers, who hire drone pilots regularly.','Check airspace near SFO and SJC before every flight; much of the Peninsula is controlled airspace.'],
+  watch:'San Bruno is right next to SFO; you’ll need airspace authorization for many local flights.'},
+ {id:'consult',e:'🧠',n:'Data collection consulting (your own LLC)',fit:95,speed:'2–6 weeks',cost:'Low',
+  why:'Robotics and AI startups need exactly what you built at Amazon: collection SOPs, camera rigs, vendor teams and quality tracking. You can sell this as short projects.',
+  price:'Project or hourly rate; expert-network calls (GLG, Guidepoint) are a good way to learn what clients pay for your knowledge.',
+  lic:'Start as a sole proprietor; form an LLC once the work is steady (about $890 the first year in California).',
+  steps:['Post a LinkedIn headline like "Data collection ops for robotics & AI: SOPs, rigs, vendor programs."','List a profile on Upwork and Contra for data collection and annotation project management.','Reach out to robotics startups hiring "data collection operators": they often need someone to set up the program.'],
+  watch:'Never use Amazon-confidential processes or documents; sell your know-how, not their materials.'},
+ {id:'detail',e:'🚗',n:'Mobile car detailing',fit:65,speed:'1–2 weeks',cost:'Medium',
+  why:'You can carry the gear in your truck and work in customers’ driveways or office parking lots.',
+  price:'Package pricing (interior, exterior, full detail).',
+  lic:'Business license and insurance; the same Bay Area storm-drain rules apply, so use a water-recovery mat or a waterless method.',
+  steps:['Start with interior detailing, which needs no water runoff plan.','Offer packages to coworkers and office parks.','Add exterior work once you have a recovery setup.'],
+  watch:'Runoff rules apply to car washing too.'}
+];
+
+let ideaSort='fit';
+function ideaCard(d){const open=ideaOpen.has(d.id);
+  return`<div class="lead idea"><div class="lt"><div class="ie">${d.e}</div><div style="min-width:0"><div class="ti">${esc(d.n)}</div><div class="co">⏱️ First pay: ${esc(d.speed)} · 💵 Startup cost: ${esc(d.cost)}</div></div></div>
+   <div class="scores">${scoreBox('Fit for you',d.fit,'How well this matches your skills, tools and truck (estimate)')}</div>
+   <div class="why">${esc(d.why)}</div>
+   <div class="ip"><b>💲 Pricing</b> ${esc(d.price)}</div>
+   <div class="ip"><b>📋 Licenses</b> ${esc(d.lic)}</div>
+   <button type="button" class="btn sm" data-act="ideaToggle" data-v="${esc(d.id)}" aria-expanded="${open}">${open?'▾ Hide first steps':'▸ How to start'}</button>
+   ${open?`<ol class="isteps">${d.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="ip warn"><b>⚠️ Watch out</b> ${esc(d.watch)}</div>`:''}</div>`}
+const ideaOpen=new Set();
+function viewIdeas(){const sp={'Days':0,'This month':1,'1–2 weeks':2,'2–6 weeks':3};
+  const rows=IDEAS.slice().sort((a,b)=>ideaSort==='fast'?((sp[a.speed]??9)-(sp[b.speed]??9))||(b.fit-a.fit):(b.fit-a.fit));
+  return`<div class="head"><div><h1>💡 Business ideas</h1><p>Ways to work for yourself using your truck, your tools and your experience. Each one shows how well it fits you, what it takes to start, and California license rules.</p></div><span class="tag">${IDEAS.length} ideas</span></div>
+  <details class="card guide"><summary><b>🧾 Starting any of these: the basics</b> <span class="small mute">· tap to open</span></summary>
+   <ul>
+    <li><b>Business license:</b> apply with San Bruno (your city) before you take paid jobs.</li>
+    <li><b>Insurance:</b> get general liability insurance for any work at customers’ homes.</li>
+    <li><b>The $1,000 rule:</b> in California you can do small construction-type jobs without a contractor license only if the whole job is under $1,000 (labor and materials), needs no permit, and you hire no helpers.</li>
+    <li><b>Separate your money:</b> open a separate bank account and keep every receipt and your mileage.</li>
+    <li><b>Get found:</b> Nextdoor, Yelp, Google Business Profile, Thumbtack and Facebook Marketplace. Before/after photos and reviews win jobs.</li>
+    <li><b>Taxes and LLC:</b> see the guide in the 💼 Contract work tab.</li>
+   </ul><p class="small mute" style="margin:6px 0 0">General information, not legal or tax advice. Check your city’s rules before you start.</p></details>
+  <div class="segs">${[['fit','Best fit for me'],['fast','Fastest first paycheck']].map(([k,l])=>`<button type="button" class="seg" data-act="ideaSort" data-v="${k}" aria-pressed="${ideaSort===k}">${l}</button>`).join('')}</div>
+  <div class="leads">${rows.map(ideaCard).join('')}</div>`}
 function viewApps(T){const q=appF.q.trim().toLowerCase();
   const rows=T.filter(a=>{const f=appF.status;const okS=!f||(f==='__heard'?HEARD.includes(a.status):f==='__due'?a.due:f==='__active'?!CLOSED.includes(a.status):a.status===f);
     return okS&&(!appF.type||a.jobType===appF.type)&&(!q||[a.company,a.role,a.location,a.notes,a.source,a.pay].some(v=>String(v||'').toLowerCase().includes(q)))}).sort((a,b)=>String(b.dateApplied||'').localeCompare(String(a.dateApplied||'')));
@@ -612,6 +713,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(!S)return;
   if(a==='tab'){setTab(b.dataset.v);return}
   if(a==='gigF'){gigF=b.dataset.v;render();return}
+  if(a==='ideaSort'){ideaSort=b.dataset.v;render();return}
+  if(a==='ideaToggle'){const k=b.dataset.v;ideaOpen.has(k)?ideaOpen.delete(k):ideaOpen.add(k);render();return}
   if(a==='add'){openForm(null);return}
   if(a==='edit'){openForm(id);return}
   if(a==='closeSheet'){closeSheet();return}
@@ -783,8 +886,9 @@ function openAsk(){$('#sheetIn').innerHTML=`<div class="ch"><h2>💬 Ask Claude<
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
 
 /* ================= refresh + auto-update ================= */
-const APP_VERSION='2026-11-30.7';
+const APP_VERSION='2026-11-30.8';
 const WHATS_NEW=[
+ ['2026-11-30.8',['💡 New Business ideas tab: 12 ways to work for yourself with your truck, tools and experience, each with fit, startup cost, California license rules and first steps.','🚗 New leads for driving data collection, car testing, drone and humanoid-robot operators, field service, pickup-truck work and game playtests.']],
  ['2026-11-30.7',['🔒 Auto-lock is now 15 minutes, both when you\u2019re not using the app and after you switch away from it.']],
  ['2026-11-30.6',['💼 New Contract work tab: contract roles, independent (1099) work and quick money you can start now, with a short guide to working for yourself and setting up an LLC.']],
  ['2026-11-30.5',['🔦 Sign-in screen fits on one screen with no scrolling, and the smaller sign-in box sits below the lighthouse.']],
