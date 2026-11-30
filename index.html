@@ -468,7 +468,7 @@ function viewSettings(){const c=syncCfg();
     <label for="lgKey">Company name</label><input id="lgKey" placeholder="ex. Tesla"><button type="button" class="btn block" data-act="pickLogo">Choose logo image…</button></div>
    <div class="card"><div class="ch"><h2>Sync &amp; daily leads</h2><span class="tag" id="syncBadge">${esc(syncLabel())}</span></div>
     ${syncState.status==='mismatch'?`<div class="remind" style="margin-bottom:12px">⚠️ This device has a different, empty vault. Switch to your synced vault to bring in all your data.<br><button type="button" class="btn pri sm" data-act="switchVault" style="margin-top:10px">Switch to my synced vault</button></div>`:''}
-    ${c?`<p class="small">Synced with your private <b>${esc(c.repo)}</b> repository. Daily job leads arrive here automatically.</p><p class="small mute">${esc(syncState.msg||'')}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn pri" data-act="syncNow">Sync now</button><button type="button" class="btn danger" data-act="syncOff">Turn off sync</button></div><p class="tiny mute" style="margin-top:10px">Other device: on its lock screen, tap “Use my synced vault” and paste the same key.</p>`
+    ${c?`<p class="small">Synced with your private <b>${esc(c.repo)}</b> repository. Daily job leads arrive here automatically.</p><p class="small mute">${esc(syncState.msg||'')}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn pri" data-act="syncNow">Sync now</button><button type="button" class="btn danger" data-act="syncOff">Turn off sync</button></div><div class="remind" style="margin-top:12px">📱 <b>Adding another device?</b> Tap <b>Copy my key</b>, then on the other device tap “I already use Career Command Center” and paste it. iPhone and Mac share a clipboard when they use the same Apple ID.<br><button type="button" class="btn sm" data-act="copyKey" style="margin-top:10px">📋 Copy my key</button></div>`
     :`<p class="small">Sync keeps your iPhone and Mac in step and brings in your daily job leads.</p><ol class="small" style="padding-left:20px"><li>Make a GitHub access key for the <b>career-command-data</b> repository with <b>Contents: Read and write</b>.</li><li>Paste it here and tap Turn on sync.</li></ol>
      <label for="skTok">GitHub access key</label><input id="skTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ex. github_pat_11ABC…">
      <details style="margin-top:8px"><summary class="small mute">GitHub username and repository</summary><div class="form2"><div><label for="skOwner">Username</label><input id="skOwner" value="${esc(OWNER_GUESS)}" autocapitalize="off" spellcheck="false"></div><div><label for="skRepo">Repository</label><input id="skRepo" value="career-command-data" autocapitalize="off" spellcheck="false"></div></div></details>
@@ -528,6 +528,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(a==='delApp'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='Delete'}},4000);return}
     S.apps=S.apps.filter(x=>x.id!==id);S.del=(S.del||[]).concat(id).slice(-1000);closeSheet();await save();render();toast('Deleted.');return}
   if(a==='lock'){lock();return}
+  if(a==='copyKey'){const ok=await copyText(S.sync.token||'');toast(ok?'Key copied ✓ Paste it on your other device within 2 minutes.':'Couldn’t copy. Try again.');return}
   if(a==='switchVault'){lock();show('connect');return}
   if(a==='ask'){openAsk();return}
   if(a==='askPick'){const q=ASKQ[+b.dataset.v][1],ta=$('#askQ');ta.value=q;ta.focus();$('#sheet').querySelectorAll('[data-act=askPick]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
@@ -668,8 +669,9 @@ function openAsk(){$('#sheetIn').innerHTML=`<div class="ch"><h2>💬 Ask Claude<
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
 
 /* ================= refresh + auto-update ================= */
-const APP_VERSION='2026-11-29.5';
+const APP_VERSION='2026-11-29.6';
 const WHATS_NEW=[
+ ['2026-11-29.6',['📋 Settings → Sync has a “Copy my key” button, so adding your iPhone is just copy and paste.']],
  ['2026-11-29.5',['🔑 Setting up a new device? The lock screen now leads with “Use my synced vault”.','⚠️ If a device ever has the wrong vault, Settings shows a one-tap “Switch to my synced vault” button.']],
  ['2026-11-29.4',['🏛️ New logo: a classic gold lighthouse emblem on glossy black.']],
  ['2026-11-29.3',['🔔 Update alerts: a banner tells you when a new version is ready, and a yellow dot appears on the 🔄 button.','✨ After an update, this “What’s new” note shows you what changed.','🛡️ Settings shows your app version, with a “Check for updates” button.']],
