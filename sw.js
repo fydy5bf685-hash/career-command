@@ -1,7 +1,7 @@
 // Career Command Center offline support. Caches only the app's own files, never your data.
 // Network first (skipping the HTTP cache) so updates show up right away; the saved copy is used only when offline.
-const CACHE = 'ccc-v11';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = 'ccc-v12';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './lock-bg.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting()));

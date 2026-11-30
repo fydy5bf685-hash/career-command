@@ -26,11 +26,16 @@ a{color:inherit}
 .mute{color:var(--mut)}.small{font-size:13px}.tiny{font-size:12px}
 h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
 /* lock screen */
-#lock{position:fixed;inset:0;display:grid;place-items:center;padding:calc(24px + var(--sat)) 20px calc(24px + var(--sab));background:radial-gradient(120% 70% at 50% 0%,#18305a 0%,#0d1a33 45%,#090f1c 100%);overflow:auto;z-index:20}
-.door{width:100%;max-width:380px;text-align:center}
-.door img.mark{width:104px;height:104px;border-radius:24px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
-.door h1{font-size:26px;margin:14px 0 4px}
-.door form{text-align:left;background:rgba(42,45,50,.85);border:1px solid var(--line);border-radius:22px;padding:20px;margin-top:18px}
+#lock{position:fixed;inset:0;display:grid;place-items:start center;padding:calc(24px + var(--sat)) 20px calc(24px + var(--sab));background:#050505 url(lock-bg.jpg) 50% 0/cover no-repeat;overflow:auto;z-index:20}
+#lock::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%);pointer-events:none}
+.door{position:relative;width:100%;max-width:540px;text-align:center;padding-top:calc(50vh - 30px)}
+.door img.mark{display:none}
+.door h1{white-space:nowrap;font-size:36px;font-weight:800;letter-spacing:-.015em;line-height:1.1;margin:0 0 6px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6),0 4px 18px rgba(0,0,0,.9)}
+.door .brand{position:relative;display:inline-block;padding:14px 30px 13px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.06) 46%,rgba(255,255,255,0) 47%),radial-gradient(120% 60% at 50% 100%,rgba(255,255,255,.07),rgba(255,255,255,0) 60%),linear-gradient(180deg,#1c1c1f 0%,#08080a 50%,#030304 100%);border:1px solid rgba(240,212,150,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.12),0 12px 34px rgba(0,0,0,.8)}
+.door .brand p{margin:0;color:#d8d2c4;font-size:14px;font-weight:500}
+@media (max-width:480px){.door{padding-top:calc(50vh - 60px)}.door h1{font-size:27px;white-space:nowrap}.door .brand{padding:11px 18px 10px}.door .brand p{font-size:13px}.door form{margin-top:10px;padding:16px 18px}}
+.door form{max-width:380px;margin-left:auto;margin-right:auto;text-align:left;background:linear-gradient(170deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.04) 26%,rgba(255,255,255,0) 27%),linear-gradient(180deg,rgba(30,30,33,.9) 0%,rgba(10,10,12,.93) 40%,rgba(3,3,4,.96) 100%);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border:1px solid rgba(240,212,150,.3);border-radius:22px;padding:20px;margin-top:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.08),0 18px 50px rgba(0,0,0,.7)}
+#lock .ver{color:#8c836f}
 .door h2{font-size:18px;margin-bottom:6px}
 label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px;font-weight:500}
 input,select,textarea{width:100%;background:#1b1d21;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;min-height:44px}
@@ -219,8 +224,8 @@ dl{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:0;font-size:
 <section id="lock" aria-label="Locked">
   <div class="door">
     <img class="mark" src="icon-192.png" alt="">
-    <h1>Career Command Center</h1>
-    <p class="small mute">Private · encrypted on this device.</p>
+    <div class="brand"><h1>Career Command Center</h1>
+    <p class="small mute">Private · encrypted on this device.</p></div>
 
     <form id="setupForm" hidden>
       <button type="button" class="btn white block" data-act="showConnect" style="margin-top:0">🔑 I already use Career Command Center<br>Use my synced vault</button>
@@ -741,8 +746,9 @@ function openAsk(){$('#sheetIn').innerHTML=`<div class="ch"><h2>💬 Ask Claude<
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
 
 /* ================= refresh + auto-update ================= */
-const APP_VERSION='2026-11-30.3';
+const APP_VERSION='2026-11-30.4';
 const WHATS_NEW=[
+ ['2026-11-30.4',['🔦 New sign-in screen: the gold lighthouse is now the backdrop, on wet glossy black, with a bigger, easier-to-read title.']],
  ['2026-11-30.3',['📲 Career HQ now checks in when it receives new leads, so your daily Claude report can confirm whether today\u2019s listings are showing on your Mac and iPhone.']],
  ['2026-11-30.2',['🗂️ Job leads are now in sections: group by Industry, Full / part time, City, or Jobs vs 💵 Quick money.','🔎 Filter by industry, job type and city, with counts on every option, plus a one-tap Clear filters.']],
  ['2026-11-30.1',['📊 Every job lead now shows your Fit % and Hire chance %, with a short reason.','🌐 New lead types: Remote jobs, 🏷️ AI training / annotation work, and 💵 Quick income (paid surveys and research studies).','🔀 Filter by type and sort by best fit or best hire chance.']],
