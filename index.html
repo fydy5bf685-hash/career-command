@@ -173,6 +173,14 @@ svg text{font-family:inherit}
 .why{font-size:13.5px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}
 .applied{color:var(--g);font-weight:600;font-size:13px}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sc{background:var(--soft);border-radius:12px;padding:8px 10px}
+.sc .sl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut)}
+.sc .sl b{font-size:15px;color:var(--fg);font-variant-numeric:tabular-nums}
+.sc .sb{height:6px;border-radius:9px;background:rgba(242,243,245,.1);margin-top:6px;overflow:hidden}.sc .sb i{display:block;height:100%;border-radius:9px}
+.snote{font-size:12px;color:var(--mut)}
+.tags span.cat{color:var(--fg);background:rgba(59,120,255,.2)}
+.lsort{width:auto;min-height:36px;padding:6px 10px;font-size:13.5px;border-radius:10px;margin-left:auto}
 .apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px}
 .app{background:var(--card);border-radius:18px;padding:16px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
 .app .ti{font-weight:600}
@@ -436,14 +444,25 @@ function viewHome(T,K,first){const wk=byWeek(),types=countBy(S.apps,'jobType',TY
     <div class="remind">💪 ${esc(coach)}</div>
     ${latest?`<div class="h3">Latest application</div><div class="person" style="background:var(--soft)">${logo(latest.company,44)}<div style="min-width:0"><div class="pn">${esc(latest.company)}</div><div class="ps">${esc(latest.role)} · ${esc(fS(latest.dateApplied))}</div></div><button type="button" class="ibtn" data-act="edit" data-id="${esc(latest.id)}" aria-label="Edit">✎</button></div>`:''}</div>
   </div>`}
+const LCATS=[['','All types'],['job','🏢 Bay Area'],['remote','🌐 Remote'],['annotation','🏷️ AI training'],['quick','💵 Quick income']];
+const CATLBL={job:'🏢 Bay Area',remote:'🌐 Remote',annotation:'🏷️ AI training',quick:'💵 Quick income'};
+const lcat=l=>l.category||(/remote/i.test(l.location||'')?'remote':'job');
+const num=v=>{const n=Number(v);return isFinite(n)&&v!==''&&v!=null?Math.max(0,Math.min(100,Math.round(n))):null};
+const scColor=v=>v>=70?C.g:v>=40?C.y:C.r;
+function scoreBox(label,v,tip){return v==null?'':`<div class="sc" title="${esc(tip)}"><div class="sl"><span>${label}</span><b>${v}%</b></div><div class="sb"><i style="width:${v}%;background:${scColor(v)}"></i></div></div>`}
+let leadC='',leadSort='top';
 function viewLeads(){const all=S.leads.slice(),f=leadF;const rank=l=>{const s=leadSt(l.id);return(s.status==='applied'?0:2)+(l.topPick&&s.status!=='applied'?2:0)+(s.saved?1:0)};
-  const rows=all.filter(l=>{const s=leadSt(l.id);return !f||(f==='saved'?s.saved:f==='applied'?s.status==='applied':s.status!=='applied')}).sort((a,b)=>(rank(b)-rank(a))||String(b.foundDate||'').localeCompare(String(a.foundDate||'')));
+  const sk=l=>leadSort==='fit'?(num(l.fit)??-1):leadSort==='hire'?(num(l.hireChance)??-1):leadSort==='match'?((num(l.fit)??0)*(num(l.hireChance)??0)):0;
+  const rows=all.filter(l=>{const s=leadSt(l.id);return (!f||(f==='saved'?s.saved:f==='applied'?s.status==='applied':s.status!=='applied'))&&(!leadC||lcat(l)===leadC)}).sort((a,b)=>leadSort==='top'?((rank(b)-rank(a))||String(b.foundDate||'').localeCompare(String(a.foundDate||''))):((sk(b)-sk(a))||(rank(b)-rank(a))));
   const n=openLeads().length;
   return`<div class="head"><div><h1>🔦 Job leads</h1><p>Picked for you every morning and kept here. Tap ☆ to save a favorite, Apply to open the posting, and Mark applied to track it.${S.leadsUpdated?` Last updated ${esc(new Date(S.leadsUpdated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}.`:''}</p></div><span class="tag">${n} not applied yet</span></div>
   <div class="segs">${[['','All'],['saved','★ Saved'],['open','Not applied yet'],['applied','Applied']].map(([k,l])=>`<button type="button" class="seg" data-act="leadF" data-v="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
+  <div class="segs" style="align-items:center">${LCATS.map(([k,l])=>`<button type="button" class="seg" data-act="leadC" data-v="${k}" aria-pressed="${leadC===k}">${l}</button>`).join('')}<select class="lsort" id="lsortIn" aria-label="Sort leads">${[['top','Sort: Top picks first'],['match','Sort: Best overall chance'],['fit','Sort: Best fit'],['hire','Sort: Best hire chance']].map(([k,l])=>`<option value="${k}" ${leadSort===k?'selected':''}>${l}</option>`).join('')}</select></div>
   ${rows.length?`<div class="leads">${rows.map(l=>{const s=leadSt(l.id),done=s.status==='applied',u=safeUrl(l.link);
    return`<div class="lead ${s.saved?'saved':l.topPick&&!done?'pick':''} ${done?'done':''}"><div class="lt">${logo(l.company,40)}<div style="min-width:0"><div class="ti">${esc(l.title)}</div><div class="co">${esc([l.company,l.location].filter(Boolean).join(' · '))}</div></div>${l.topPick&&!done?'<span class="badge">⭐ Top pick</span>':''}<button type="button" class="star" data-act="star" data-id="${esc(l.id)}" aria-pressed="${!!s.saved}" aria-label="${s.saved?'Remove from saved':'Save this lead'}">${s.saved?'★':'☆'}</button></div>
-    <div class="tags">${l.jobType?`<span>${esc(l.jobType)}</span>`:''}<span>${esc(l.pay||'Pay not listed')}</span>${l.postedDate?`<span>Posted ${esc(fS(l.postedDate))}</span>`:''}${l.deadline?`<span class="dl">Closes ${esc(fS(l.deadline))}</span>`:''}${l.foundOn?`<span>via ${esc(l.foundOn)}</span>`:''}</div>
+    ${num(l.fit)!=null||num(l.hireChance)!=null?`<div class="scores">${scoreBox('Fit for you',num(l.fit),'How well this matches your experience (estimate)')}${scoreBox(['quick','annotation'].includes(lcat(l))?'Chance of paid work':'Hire chance',num(l.hireChance),'Rough estimate based on fit, seniority, competition and how old the posting is')}</div>`:''}
+    ${l.scoreNote?`<div class="snote">📊 ${esc(l.scoreNote)} <i>(estimate)</i></div>`:''}
+    <div class="tags"><span class="cat">${CATLBL[lcat(l)]||''}</span>${l.jobType?`<span>${esc(l.jobType)}</span>`:''}<span>${esc(l.pay||'Pay not listed')}</span>${l.postedDate?`<span>Posted ${esc(fS(l.postedDate))}</span>`:''}${l.deadline?`<span class="dl">Closes ${esc(fS(l.deadline))}</span>`:''}${l.foundOn?`<span>via ${esc(l.foundOn)}</span>`:''}</div>
     ${l.why?`<div class="why">${esc(l.why)}</div>`:''}
     <div class="acts">${u?`<a class="btn pri sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Apply ↗</a>`:''}${done?'<span class="applied">✓ Applied</span>':`<button type="button" class="btn sm" data-act="markApplied" data-id="${esc(l.id)}">✓ Mark applied</button>`}</div></div>`}).join('')}</div>`
   :`<p class="empty">${f==='saved'?'No saved leads yet. Tap ☆ on a lead to save it here.':f==='applied'?'No leads marked applied yet.':S.sync.token?'No leads yet. Your daily search adds fresh matches every morning.':'Turn on sync in Settings to receive your daily job leads here.'}</p>`}`}
@@ -522,6 +541,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(a==='statusFilter'){appF.status=b.dataset.v;setTab('apps');return}
   if(a==='appF'){appF.status=b.dataset.v;render();return}
   if(a==='leadF'){leadF=b.dataset.v;render();return}
+  if(a==='leadC'){leadC=b.dataset.v;render();return}
   if(a==='star'){const s=S.leadState[id]||(S.leadState[id]={});s.saved=!s.saved;s.at=Date.now();await save();render();return}
   if(a==='markApplied'){const l=S.leads.find(x=>x.id===id);if(!l)return;const now=new Date().toISOString(),src=String(l.foundOn||'');
     S.apps.push({id:'lead-'+id,company:l.company||'',role:l.title||'',location:l.location||'',dateApplied:iso(today0()),jobType:TYPES.includes(l.jobType)?l.jobType:'Full-time',source:/indeed/i.test(src)?'Indeed':/linkedin/i.test(src)?'LinkedIn':/(calcareers|gov|city|county|usajobs|bart|vta|caltrain|samtrans)/i.test(src)?'Government job portal':'Company website',status:'Applied',pay:l.pay||'',followUp:'',link:l.link||'',notes:'From daily job leads',createdAt:now,updatedAt:now});
@@ -558,7 +578,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
 });
 document.addEventListener('change',async e=>{const el=e.target;if(!S)return;
   if(el.matches('select[data-act=status]')){const a=S.apps.find(x=>x.id===el.dataset.id);if(!a)return;a.status=el.value;a.updatedAt=new Date().toISOString();await save();render();toast('Status updated ✓');return}
-  if(el.id==='typeIn'){appF.type=el.value;render();return}});
+  if(el.id==='typeIn'){appF.type=el.value;render();return}
+  if(el.id==='lsortIn'){leadSort=el.value;render();return}});
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#view'))e.target.dataset.dirty='1';if(e.target.id==='qIn'){appF.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#qIn');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}}});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 $('#imgIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!pendingImg||!S)return;
@@ -654,7 +675,7 @@ function askSnapshot(){const T=tracker(),K=summary(T),L=[];
   L.push(`Applications: ${K.sent} sent, ${K.heard} heard back (${K.rate}%), ${K.interviews} interviewing, ${K.offers} offers, ${K.rejected} rejected, ${K.waiting} still waiting. ${K.followups} due for a follow-up.`);
   if(T.length){L.push('','APPLICATIONS');T.slice().sort((a,b)=>String(b.dateApplied).localeCompare(String(a.dateApplied))).forEach(a=>L.push(`- ${a.company}: ${a.role} · ${a.status} · applied ${fS(a.dateApplied)}${a.days!=null&&a.days>=0?' ('+ago(a.days)+')':''}${a.jobType?' · '+a.jobType:''}${a.location?' · '+a.location:''}${a.due?' · FOLLOW-UP DUE':''}`))}
   const sv=S.leads.filter(l=>leadSt(l.id).saved&&leadSt(l.id).status!=='applied');
-  if(sv.length){L.push('','SAVED JOB LEADS (not applied yet)');sv.forEach(l=>L.push(`- ${l.title} · ${l.company} · ${l.location||''}${l.pay?' · '+l.pay:''}${l.deadline?' · closes '+fS(l.deadline):''}${safeUrl(l.link)?' · '+l.link:''}`))}
+  if(sv.length){L.push('','SAVED JOB LEADS (not applied yet)');sv.forEach(l=>L.push(`- ${l.title} · ${l.company} · ${l.location||''}${num(l.fit)!=null?' · fit '+num(l.fit)+'%':''}${num(l.hireChance)!=null?' · hire chance '+num(l.hireChance)+'%':''}${l.pay?' · '+l.pay:''}${l.deadline?' · closes '+fS(l.deadline):''}${safeUrl(l.link)?' · '+l.link:''}`))}
   const tp=S.leads.find(l=>l.topPick&&leadSt(l.id).status!=='applied');if(tp)L.push('',`TODAY’S TOP PICK: ${tp.title} · ${tp.company} · ${tp.location||''}${safeUrl(tp.link)?' · '+tp.link:''}`);
   return L.join('\n')}
 function askText(){const q=($('#askQ')&&$('#askQ').value.trim())||ASKQ[0][1];const nm=(S.profile.name||'').split(' ')[0];
@@ -670,8 +691,9 @@ function openAsk(){$('#sheetIn').innerHTML=`<div class="ch"><h2>💬 Ask Claude<
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
 
 /* ================= refresh + auto-update ================= */
-const APP_VERSION='2026-11-29.7';
+const APP_VERSION='2026-11-30.1';
 const WHATS_NEW=[
+ ['2026-11-30.1',['📊 Every job lead now shows your Fit % and Hire chance %, with a short reason.','🌐 New lead types: Remote jobs, 🏷️ AI training / annotation work, and 💵 Quick income (paid surveys and research studies).','🔀 Filter by type and sort by best fit or best hire chance.']],
  ['2026-11-29.7',['🔧 Fixed: the Face ID button no longer shows on the lock screen before Face ID is set up.']],
  ['2026-11-29.6',['📋 Settings → Sync has a “Copy my key” button, so adding your iPhone is just copy and paste.']],
  ['2026-11-29.5',['🔑 Setting up a new device? The lock screen now leads with “Use my synced vault”.','⚠️ If a device ever has the wrong vault, Settings shows a one-tap “Switch to my synced vault” button.']],
