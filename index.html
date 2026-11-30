@@ -97,7 +97,7 @@ input::placeholder,textarea::placeholder{color:#6e757c}
 .updbar .x{background:none;border:0;color:var(--ink);opacity:.6;font-size:13px;padding:6px 8px}
 .news{position:fixed;inset:0;z-index:36;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:20px}
 .news[hidden]{display:none}
-.news .in{width:100%;max-width:440px;background:var(--card);border-radius:22px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.news .in{width:100%;max-width:440px;max-height:86vh;overflow:auto;background:var(--card);border-radius:22px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .news ul{margin:10px 0 0;padding-left:20px}.news li{margin:6px 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
 .mob{display:none}
@@ -654,8 +654,16 @@ function mergeS(a,b){const[n,o]=(a.updated||0)>=(b.updated||0)?[a,b]:[b,a];const
   const ls={};for(const src of [o.leadState||{},n.leadState||{}])for(const[k,v]of Object.entries(src))if(!ls[k]||(v.at||0)>=(ls[k].at||0))ls[k]=v;out.leadState=ls;
   if(!(out.logos||[]).length)out.logos=o.logos||[];if(!out.profile||!out.profile.avatar)out.profile=Object.assign({},o.profile,out.profile,{avatar:(out.profile&&out.profile.avatar)||(o.profile&&o.profile.avatar)||''});
   out.seeded=!!(a.seeded||b.seeded);return out}
+function deviceLabel(){const ua=navigator.userAgent||'';if(/iPhone/.test(ua))return'iPhone';if(/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))return'iPad';if(/Macintosh/.test(ua))return'Mac';if(/Android/.test(ua))return'Android';return'Computer'}
+/* Delivery receipt: tells the daily search which devices already show the latest leads. Holds only the device type, app version and times; no personal data. */
+async function writeReceipt(cfg){try{if(!storageOK||!S.leadsUpdated)return;const LS='ccc.device';let dev=null;try{dev=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+  if(!dev||!dev.id)dev={id:Array.from(rnd(6),x=>x.toString(16).padStart(2,'0')).join(''),last:'',at:0};
+  const key=S.leadsUpdated+'|'+S.leads.length+'|'+APP_VERSION;if(dev.last===key&&Date.now()-(dev.at||0)<6*3600e3)return;
+  const path='/contents/receipts/'+dev.id+'.json';let sha;const g=await ghApi(cfg,'GET',path+'?ref=main&t='+Date.now());if(g.ok){sha=(await g.json()).sha}else if(g.status!==404)return;
+  const label=deviceLabel();const body={message:'Career HQ check-in: '+label,branch:'main',content:b64(enc.encode(JSON.stringify({app:'career-command',kind:'receipt',device:label,installed:standalone(),appVersion:APP_VERSION,leadsUpdated:S.leadsUpdated,leadCount:S.leads.length,seenAt:new Date().toISOString()},null,1)))};if(sha)body.sha=sha;
+  const r=await ghApi(cfg,'PUT',path,body);if(r.ok){dev.last=key;dev.at=Date.now();localStorage.setItem(LS,JSON.stringify(dev))}}catch(e){}}
 async function pullExtras(cfg){
-  try{const L=await getJson(cfg,'leads.json');if(L&&L.obj&&Array.isArray(L.obj.leads)){S.leads=L.obj.leads.filter(l=>l&&l.id&&l.title);S.leadsUpdated=L.obj.updated||'';await saveLocal(false)}}catch(e){}
+  try{const L=await getJson(cfg,'leads.json');if(L&&L.obj&&Array.isArray(L.obj.leads)){S.leads=L.obj.leads.filter(l=>l&&l.id&&l.title);S.leadsUpdated=L.obj.updated||'';await saveLocal(false);writeReceipt(cfg)}}catch(e){}
   if(!S.seeded){try{const sd=await getJson(cfg,'seed.json');if(sd&&sd.obj&&sd.obj.app==='career-command'){const o=sd.obj,have=new Set(S.apps.map(a=>a.id));
     for(const a of o.apps||[])if(a&&a.id&&!have.has(a.id)&&!(S.del||[]).includes(a.id))S.apps.push(a);
     if(o.profile){if(!S.profile.name)S.profile.name=o.profile.name||'';if(!S.profile.since)S.profile.since=o.profile.since||'';if(!S.profile.avatar)S.profile.avatar=o.profile.avatar||''}
@@ -733,8 +741,9 @@ function openAsk(){$('#sheetIn').innerHTML=`<div class="ch"><h2>💬 Ask Claude<
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
 
 /* ================= refresh + auto-update ================= */
-const APP_VERSION='2026-11-30.2';
+const APP_VERSION='2026-11-30.3';
 const WHATS_NEW=[
+ ['2026-11-30.3',['📲 Career HQ now checks in when it receives new leads, so your daily Claude report can confirm whether today\u2019s listings are showing on your Mac and iPhone.']],
  ['2026-11-30.2',['🗂️ Job leads are now in sections: group by Industry, Full / part time, City, or Jobs vs 💵 Quick money.','🔎 Filter by industry, job type and city, with counts on every option, plus a one-tap Clear filters.']],
  ['2026-11-30.1',['📊 Every job lead now shows your Fit % and Hire chance %, with a short reason.','🌐 New lead types: Remote jobs, 🏷️ AI training / annotation work, and 💵 Quick income (paid surveys and research studies).','🔀 Filter by type and sort by best fit or best hire chance.']],
  ['2026-11-29.7',['🔧 Fixed: the Face ID button no longer shows on the lock screen before Face ID is set up.']],
@@ -746,7 +755,7 @@ const WHATS_NEW=[
 let refreshing=false,pendingVer=null,needRender=false,updSnooze=0;
 function seenVer(){try{return localStorage.getItem('ccc.seenVer')||''}catch(e){return''}}
 function showNews(force){const prev=seenVer();if(!force&&prev===APP_VERSION)return;
-  const items=WHATS_NEW.filter(([v])=>force?v===APP_VERSION:(!prev||v>prev));if(!items.length){try{localStorage.setItem('ccc.seenVer',APP_VERSION)}catch(e){}return}
+  const items=WHATS_NEW.filter(([v])=>force?v===APP_VERSION:(!prev||v>prev)).slice(0,3);if(!items.length){try{localStorage.setItem('ccc.seenVer',APP_VERSION)}catch(e){}return}
   $('#newsIn').innerHTML=`<h2 id="newsT" style="font-size:20px">✨ ${force?'What’s new':'Updated to the latest version'}</h2><p class="small mute" style="margin:4px 0 0">Version ${esc(APP_VERSION)}</p>${items.map(([v,l])=>`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}<button type="button" class="btn pri block" data-act="newsOk">Got it</button>`;
   $('#news').hidden=false}
 function closeNews(){$('#news').hidden=true;try{localStorage.setItem('ccc.seenVer',APP_VERSION)}catch(e){}}
