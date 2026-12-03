@@ -172,6 +172,8 @@ svg text{font-family:inherit}
 .leads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
 .guide{margin:0 0 14px;padding:14px 18px}.guide summary{cursor:pointer;list-style:none}.guide summary::-webkit-details-marker{display:none}.guide ul{margin:12px 0 0;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.45}.guide li b{color:var(--fg)}
 .mob .dotc.g{background:var(--g)}
+.acts .btn.ni{margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--mut)}.acts .btn.ni:hover{color:var(--fg)}
+.tbtn{margin-left:10px;background:none;border:0;color:var(--g);font:inherit;font-weight:700;cursor:pointer;padding:0}
 .idea .ie{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:22px;flex:none}.ip{font-size:13.5px;line-height:1.45;color:var(--mut)}.ip b{color:var(--fg);font-weight:600;margin-right:4px}.ip.warn{color:#f0c879}.isteps{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px;line-height:1.45}.idea .btn{align-self:flex-start}
 .lead{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .lead.pick{box-shadow:inset 0 0 0 2px var(--g)}.lead.saved{box-shadow:inset 0 0 0 2px var(--y)}.lead.done{opacity:.72}
@@ -377,7 +379,8 @@ function byWeek(){const mon=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.ge
   const thisW=mon(today0());const keys=[...m.keys(),thisW].sort();let first=pd(keys[0]);const last=pd(keys[keys.length-1]);const lim=new Date(last);lim.setDate(lim.getDate()-77);if(first<lim)first=lim;
   const out=[];for(let d=new Date(first);d<=last;d.setDate(d.getDate()+7)){const k=iso(d);out.push({week:k,n:m.get(k)||0})}return out}
 const leadSt=id=>(S.leadState&&S.leadState[id])||{};
-const openLeads=()=>S.leads.filter(l=>leadSt(l.id).status!=='applied');
+const isHid=l=>!!leadSt(l.id).hidden;
+const openLeads=()=>S.leads.filter(l=>leadSt(l.id).status!=='applied'&&!isHid(l));
 function searchDay(){const s=pd(S.profile.since);return s?Math.max(1,Math.round((today0()-s)/DAY)+1):null}
 
 /* ================= drawing helpers ================= */
@@ -492,24 +495,25 @@ function leadCard(l){const s=leadSt(l.id),done=s.status==='applied',u=safeUrl(l.
     ${l.scoreNote?`<div class="snote">📊 ${esc(l.scoreNote)} <i>(estimate)</i></div>`:''}
     <div class="tags"><span class="cat">${CATLBL[lcat(l)]||''}</span><span>${IND_ICON[ind]||'🏷️'} ${esc(ind)}</span>${l.jobType?`<span>${esc(l.jobType)}</span>`:''}<span>${esc(l.pay||'Pay not listed')}</span>${l.postedDate?`<span>Posted ${esc(fS(l.postedDate))}</span>`:''}${l.deadline?`<span class="dl">Closes ${esc(fS(l.deadline))}</span>`:''}${l.foundOn?`<span>via ${esc(l.foundOn)}</span>`:''}</div>
     ${l.why?`<div class="why">${esc(String(l.why).replace(/^\[[^\]]+\]\s*/,''))}</div>`:''}
-    <div class="acts">${u?`<a class="btn pri sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${l.subtype==='platform'?'Sign up ↗':'Apply ↗'}</a>`:''}${done?`<span class="applied">✓ ${l.subtype==='platform'?'Signed up':'Applied'}</span>`:`<button type="button" class="btn sm" data-act="markApplied" data-id="${esc(l.id)}">✓ ${l.subtype==='platform'?'Mark signed up':'Mark applied'}</button>`}</div></div>`}
+    <div class="acts">${u?`<a class="btn pri sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${l.subtype==='platform'?'Sign up ↗':'Apply ↗'}</a>`:''}${done?`<span class="applied">✓ ${l.subtype==='platform'?'Signed up':'Applied'}</span>`:`<button type="button" class="btn sm" data-act="markApplied" data-id="${esc(l.id)}">✓ ${l.subtype==='platform'?'Mark signed up':'Mark applied'}</button>`}${s.hidden?`<button type="button" class="btn sm ni" data-act="unhideLead" data-id="${esc(l.id)}">↩ Show again</button>`:`<button type="button" class="btn sm ni" data-act="hideLead" data-id="${esc(l.id)}" title="Clear it from your lists. You can bring it back from Hidden.">✕ Not interested</button>`}</div></div>`}
 function opts(list,cur,allLbl){return`<option value="">${allLbl}</option>`+list.map(([v,n])=>`<option value="${esc(v)}" ${cur===v?'selected':''}>${esc(v)} (${n})</option>`).join('')}
 function countsBy(list,fn,order){const m=new Map();list.forEach(l=>{const k=fn(l);m.set(k,(m.get(k)||0)+1)});const keys=[...m.keys()].sort((a,b)=>order?((order.indexOf(a)+1||99)-(order.indexOf(b)+1||99)):(m.get(b)-m.get(a))||a.localeCompare(b));return keys.map(k=>[k,m.get(k)])}
-function viewLeads(){const all=S.leads.slice(),f=leadF;const rank=l=>{const s=leadSt(l.id);return(s.status==='applied'?0:2)+(l.topPick&&s.status!=='applied'?2:0)+(s.saved?1:0)};
+function viewLeads(){const hidN=S.leads.filter(isHid).length;if(leadF==='hidden'&&!hidN)leadF='';const f=leadF;const all=f==='hidden'?S.leads.filter(isHid):S.leads.filter(l=>!isHid(l));const rank=l=>{const s=leadSt(l.id);return(s.status==='applied'?0:2)+(l.topPick&&s.status!=='applied'?2:0)+(s.saved?1:0)};
   const sk=l=>leadSort==='fit'?(num(l.fit)??-1):leadSort==='hire'?(num(l.hireChance)??-1):leadSort==='match'?((num(l.fit)??0)*(num(l.hireChance)??0)):0;
-  const base=all.filter(l=>{const s=leadSt(l.id);return(!f||(f==='saved'?s.saved:f==='applied'?s.status==='applied':s.status!=='applied'))&&(!leadC||lgroup(l)===leadC)});
+  const base=all.filter(l=>{const s=leadSt(l.id);return(!f||f==='hidden'||(f==='saved'?s.saved:f==='applied'?s.status==='applied':s.status!=='applied'))&&(!leadC||lgroup(l)===leadC)});
   const rows=base.filter(l=>(!leadInd||lind(l)===leadInd)&&(!leadJT||ljt(l)===leadJT)&&(!leadCity||lcity(l)===leadCity))
     .sort((a,b)=>leadSort==='top'?((rank(b)-rank(a))||String(b.foundDate||'').localeCompare(String(a.foundDate||''))):((sk(b)-sk(a))||(rank(b)-rank(a))));
   const n=openLeads().length,active=leadInd||leadJT||leadCity||leadC||f;
   const GB={industry:[lind,null,k=>(IND_ICON[k]||'🏷️')+' '+k],jobtype:[ljt,JT_ORDER,k=>'🕒 '+k],city:[lcity,null,k=>(k==='Remote'?'🌐 ':'📍 ')+k],type:[l=>lgroup(l),['job','remote','contract','quick'],k=>({job:'🏢 Bay Area jobs',remote:'🌐 Remote jobs',contract:'💼 Contract & 1099',quick:'💵 Quick money'})[k]||k]};
   let body='';
-  if(!rows.length)body=`<p class="empty">${active?'No leads match these filters. <button type="button" class="linkbtn" data-act="leadClear">Clear filters</button>':S.sync.token?'No leads yet. Your daily search adds fresh matches every morning.':'Turn on sync in Settings to receive your daily job leads here.'}</p>`;
+  if(!rows.length)body=`<p class="empty">${f==='hidden'?'Nothing hidden.':active?'No leads match these filters. <button type="button" class="linkbtn" data-act="leadClear">Clear filters</button>':S.sync.token?'No leads yet. Your daily search adds fresh matches every morning.':'Turn on sync in Settings to receive your daily job leads here.'}</p>`;
   else if(leadGroup==='none')body=`<div class="leads">${rows.map(leadCard).join('')}</div>`;
   else{const[fn,order,lbl]=GB[leadGroup];const groups=countsBy(rows,fn,order);
     body=groups.map(([k,c])=>{const key=leadGroup+':'+k,open=!leadClosed.has(key);return`<section class="lgrp"><button type="button" class="lgh" data-act="lgToggle" data-v="${esc(key)}" aria-expanded="${open}"><span class="chev">${open?'▾':'▸'}</span><span>${esc(lbl(k))}</span><span class="cnt b">${c}</span></button>${open?`<div class="leads">${rows.filter(l=>fn(l)===k).map(leadCard).join('')}</div>`:''}</section>`}).join('')}
   return`<div class="head"><div><h1>🔦 Job leads</h1><p>Picked for you every morning and kept here. Group and filter them below, tap ☆ to save a favorite, Apply to open the posting, and Mark applied to track it.${S.leadsUpdated?` Last updated ${esc(new Date(S.leadsUpdated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}.`:''}</p></div><span class="tag">${n} not applied yet</span></div>
   <div class="segs">${LCATS.map(([k,l])=>`<button type="button" class="seg big" data-act="leadC" data-v="${k}" aria-pressed="${leadC===k}">${l} <span class="sc2">${k?all.filter(x=>lgroup(x)===k).length:all.length}</span></button>`).join('')}</div>
-  <div class="segs">${[['','All'],['saved','★ Saved'],['open','Not applied yet'],['applied','✓ Applied']].map(([k,l])=>`<button type="button" class="seg" data-act="leadF" data-v="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
+  <div class="segs">${[['','All'],['saved','★ Saved'],['open','Not applied yet'],['applied','✓ Applied'],...(hidN?[['hidden',`🙈 Hidden (${hidN})`]]:[])].map(([k,l])=>`<button type="button" class="seg" data-act="leadF" data-v="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
+  ${f==='hidden'?'<p class="small mute" style="margin:0 0 12px">These are leads you marked Not interested. Tap ↩ Show again to put one back in your lists.</p>':''}
   <div class="fbar">
    <label class="fsel"><span>Group by</span><select id="lgroupIn">${[['industry','Industry'],['jobtype','Full / part time'],['city','City'],['type','Jobs vs quick money'],['none','No sections']].map(([k,l])=>`<option value="${k}" ${leadGroup===k?'selected':''}>${l}</option>`).join('')}</select></label>
    <label class="fsel"><span>Industry</span><select id="lindIn">${opts(countsBy(base,lind),leadInd,'All industries')}</select></label>
@@ -520,10 +524,11 @@ function viewLeads(){const all=S.leads.slice(),f=leadF;const rank=l=>{const s=le
   </div>
   <p class="small mute" style="margin:0 0 12px">Showing <b style="color:var(--fg)">${rows.length}</b> of ${all.length} leads</p>
   ${body}`}
-const gigLeads=()=>S.leads.filter(l=>{const g=lgroup(l);return g==='contract'||g==='quick'});
+const gigAll=()=>S.leads.filter(l=>{const g=lgroup(l);return g==='contract'||g==='quick'});
+const gigLeads=()=>gigAll().filter(l=>!isHid(l));
 let gigF='';
-function viewGigs(){const all=gigLeads(),f=gigF;
-  const keep=l=>{const s=leadSt(l.id);return!f||(f==='saved'?s.saved:f==='applied'?s.status==='applied':s.status!=='applied')};
+function viewGigs(){const hidN=gigAll().filter(isHid).length;if(gigF==='hidden'&&!hidN)gigF='';const f=gigF;const all=f==='hidden'?gigAll().filter(isHid):gigLeads();
+  const keep=l=>{const s=leadSt(l.id);return!f||f==='hidden'||(f==='saved'?s.saved:f==='applied'?s.status==='applied':s.status!=='applied')};
   const ord=l=>{const s=leadSt(l.id);return(s.status==='applied'?0:4)+(s.saved?2:0)+((num(l.fit)??0)*(num(l.hireChance)??0))/10000};
   const sec=[['💼 Contract & 1099 roles','Paid hourly or per job through an agency or as an independent contractor. Many start within days.',l=>lgroup(l)==='contract'&&l.subtype!=='platform'],
     ['🧰 Work for yourself','Sign up once, then take paid calls, jobs or clients when it suits you. Good to set up now, alongside your job search.',l=>lgroup(l)==='contract'&&l.subtype==='platform'],
@@ -543,7 +548,7 @@ function viewGigs(){const all=gigLeads(),f=gigF;
     <li><b>Unemployment:</b> if you claim later, report all contract and gig earnings to EDD for the week you earn them.</li>
     <li><b>Avoid scams.</b> Never pay to get work (beyond a known platform's sign-up fee), deposit a check to buy "equipment", or give bank details before a signed agreement.</li>
    </ul><p class="small mute" style="margin:6px 0 0">General information, not tax or legal advice.</p></details>
-  <div class="segs">${[['','All'],['saved','★ Saved'],['open','Not tried yet'],['applied','✓ Applied / signed up']].map(([k,l])=>`<button type="button" class="seg" data-act="gigF" data-v="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
+  <div class="segs">${[['','All'],['saved','★ Saved'],['open','Not tried yet'],['applied','✓ Applied / signed up'],...(hidN?[['hidden',`🙈 Hidden (${hidN})`]]:[])].map(([k,l])=>`<button type="button" class="seg" data-act="gigF" data-v="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
   ${body}`}
 const IDEAS=[
  {id:'junk',e:'🚛',n:'Junk removal & hauling',fit:90,speed:'Days',cost:'Low',
@@ -705,6 +710,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='appForm')return;e
   closeSheet();await save();render();toast(editId?'Saved ✓':'Application added ✓')});
 
 /* ================= actions ================= */
+function toastAct(t,lbl,act,id){const el=$('#toast');el.innerHTML=`${esc(t)} <button type="button" class="tbtn" data-act="${esc(act)}" data-id="${esc(id)}">${esc(lbl)}</button>`;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>{el.style.display='none'},6000)}
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>{el.style.display='none'},2600)}
 let pendingImg=null;
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
@@ -713,6 +719,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(!S)return;
   if(a==='tab'){setTab(b.dataset.v);return}
   if(a==='gigF'){gigF=b.dataset.v;render();return}
+  if(a==='hideLead'||a==='unhideLead'){const hide=a==='hideLead';const s=S.leadState[id]||(S.leadState[id]={});s.hidden=hide;s.at=Date.now();await save();render();
+    if(hide)toastAct('Hidden from your lists.','Undo','unhideLead',id);else toast('Back in your lists ✓');return}
   if(a==='ideaSort'){ideaSort=b.dataset.v;render();return}
   if(a==='ideaToggle'){const k=b.dataset.v;ideaOpen.has(k)?ideaOpen.delete(k):ideaOpen.add(k);render();return}
   if(a==='add'){openForm(null);return}
@@ -886,8 +894,9 @@ function openAsk(){$('#sheetIn').innerHTML=`<div class="ch"><h2>💬 Ask Claude<
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
 
 /* ================= refresh + auto-update ================= */
-const APP_VERSION='2026-11-30.8';
+const APP_VERSION='2026-12-03.1';
 const WHATS_NEW=[
+ ['2026-12-03.1',['✕ Not interested: clear any lead from your lists with one tap. Find it again under 🙈 Hidden and tap ↩ Show again to bring it back.']],
  ['2026-11-30.8',['💡 New Business ideas tab: 12 ways to work for yourself with your truck, tools and experience, each with fit, startup cost, California license rules and first steps.','🚗 New leads for driving data collection, car testing, drone and humanoid-robot operators, field service, pickup-truck work and game playtests.']],
  ['2026-11-30.7',['🔒 Auto-lock is now 15 minutes, both when you\u2019re not using the app and after you switch away from it.']],
  ['2026-11-30.6',['💼 New Contract work tab: contract roles, independent (1099) work and quick money you can start now, with a short guide to working for yourself and setting up an LLC.']],
