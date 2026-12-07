@@ -172,6 +172,7 @@ svg text{font-family:inherit}
 .leads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
 .guide{margin:0 0 14px;padding:14px 18px}.guide summary{cursor:pointer;list-style:none}.guide summary::-webkit-details-marker{display:none}.guide ul{margin:12px 0 0;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.45}.guide li b{color:var(--fg)}
 .mob .dotc.g{background:var(--g)}
+.src{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}.srct{color:var(--mut)}.srct b{color:var(--fg);font-weight:600}.vb{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}.vb.ok{background:rgba(22,179,134,.16);color:#3fd6a6}.vb.kn{background:rgba(77,141,255,.16);color:#8db4ff}.vb.ck{background:rgba(240,180,60,.16);color:#f3c56b}.vnote{font-size:12.5px;line-height:1.4;color:var(--mut);margin-top:-4px}
 .acts .btn.ni{margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--mut)}.acts .btn.ni:hover{color:var(--fg)}
 .tbtn{margin-left:10px;background:none;border:0;color:var(--g);font:inherit;font-weight:700;cursor:pointer;padding:0}
 .idea .ie{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:22px;flex:none}.ip{font-size:13.5px;line-height:1.45;color:var(--mut)}.ip b{color:var(--fg);font-weight:600;margin-right:4px}.ip.warn{color:#f0c879}.isteps{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px;line-height:1.45}.idea .btn{align-self:flex-start}
@@ -489,11 +490,17 @@ const JT_ORDER=['Full-time','Part-time','Contract','Contract-to-hire','Temp / Se
 const ljt=l=>l.jobType||'Not listed';
 function lcity(l){const loc=String(l.location||'');if(/^remote/i.test(loc))return'Remote';const c=loc.replace(/\(.*?\)/g,'').split(',')[0].trim();return c||'Not listed'}
 let leadC='',leadSort='top',leadInd='',leadJT='',leadCity='',leadGroup='industry';const leadClosed=new Set();
+const VB={verified:['ok','✅ Verified'],known:['kn','☑️ Known company'],check:['ck','⚠️ Not verified yet']};
+function srcHost(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return''}}
+function srcRow(l){const v=VB[l.verify]||VB.check,h=srcHost(l.link),src=String(l.foundOn||'').trim();
+  const showH=h&&!src.toLowerCase().replace(/[^a-z0-9]/g,'').includes(h.split('.').slice(-2,-1)[0]);
+  return`<div class="src"><span class="vb ${v[0]}">${v[1]}</span><span class="srct">Source: <b>${esc(src||h||'Unknown')}</b>${showH?` <span class="mute">· ${esc(h)}</span>`:''}</span></div><div class="vnote">${esc(l.verifyNote||'Not checked yet. Confirm the employer before you share personal details.')}</div>`}
 function leadCard(l){const s=leadSt(l.id),done=s.status==='applied',u=safeUrl(l.link);const ind=lind(l);
    return`<div class="lead ${s.saved?'saved':l.topPick&&!done?'pick':''} ${done?'done':''}"><div class="lt">${logo(l.company,40)}<div style="min-width:0"><div class="ti">${esc(l.title)}</div><div class="co">${esc([l.company,l.location].filter(Boolean).join(' · '))}</div></div>${l.topPick&&!done?'<span class="badge">⭐ Top pick</span>':''}<button type="button" class="star" data-act="star" data-id="${esc(l.id)}" aria-pressed="${!!s.saved}" aria-label="${s.saved?'Remove from saved':'Save this lead'}">${s.saved?'★':'☆'}</button></div>
     ${num(l.fit)!=null||num(l.hireChance)!=null?`<div class="scores">${scoreBox('Fit for you',num(l.fit),'How well this matches your experience (estimate)')}${scoreBox(lgroup(l)==='quick'||l.subtype==='platform'?'Chance of paid work':'Hire chance',num(l.hireChance),'Rough estimate based on fit, seniority, competition and how old the posting is')}</div>`:''}
     ${l.scoreNote?`<div class="snote">📊 ${esc(l.scoreNote)} <i>(estimate)</i></div>`:''}
-    <div class="tags"><span class="cat">${CATLBL[lcat(l)]||''}</span><span>${IND_ICON[ind]||'🏷️'} ${esc(ind)}</span>${l.jobType?`<span>${esc(l.jobType)}</span>`:''}<span>${esc(l.pay||'Pay not listed')}</span>${l.postedDate?`<span>Posted ${esc(fS(l.postedDate))}</span>`:''}${l.deadline?`<span class="dl">Closes ${esc(fS(l.deadline))}</span>`:''}${l.foundOn?`<span>via ${esc(l.foundOn)}</span>`:''}</div>
+    <div class="tags"><span class="cat">${CATLBL[lcat(l)]||''}</span><span>${IND_ICON[ind]||'🏷️'} ${esc(ind)}</span>${l.jobType?`<span>${esc(l.jobType)}</span>`:''}<span>${esc(l.pay||'Pay not listed')}</span>${l.postedDate?`<span>Posted ${esc(fS(l.postedDate))}</span>`:''}${l.deadline?`<span class="dl">Closes ${esc(fS(l.deadline))}</span>`:''}</div>
+    ${srcRow(l)}
     ${l.why?`<div class="why">${esc(String(l.why).replace(/^\[[^\]]+\]\s*/,''))}</div>`:''}
     <div class="acts">${u?`<a class="btn pri sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${l.subtype==='platform'?'Sign up ↗':'Apply ↗'}</a>`:''}${done?`<span class="applied">✓ ${l.subtype==='platform'?'Signed up':'Applied'}</span>`:`<button type="button" class="btn sm" data-act="markApplied" data-id="${esc(l.id)}">✓ ${l.subtype==='platform'?'Mark signed up':'Mark applied'}</button>`}${s.hidden?`<button type="button" class="btn sm ni" data-act="unhideLead" data-id="${esc(l.id)}">↩ Show again</button>`:`<button type="button" class="btn sm ni" data-act="hideLead" data-id="${esc(l.id)}" title="Clear it from your lists. You can bring it back from Hidden.">✕ Not interested</button>`}</div></div>`}
 function opts(list,cur,allLbl){return`<option value="">${allLbl}</option>`+list.map(([v,n])=>`<option value="${esc(v)}" ${cur===v?'selected':''}>${esc(v)} (${n})</option>`).join('')}
@@ -894,8 +901,9 @@ function openAsk(){$('#sheetIn').innerHTML=`<div class="ch"><h2>💬 Ask Claude<
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
 
 /* ================= refresh + auto-update ================= */
-const APP_VERSION='2026-12-03.1';
+const APP_VERSION='2026-12-07.1';
 const WHATS_NEW=[
+ ['2026-12-07.1',['🔎 Every lead now shows where it came from and whether it\u2019s verified: ✅ Verified (on the employer\u2019s own site), ☑️ Known company, or ⚠️ Not verified yet, with a note on what to check.']],
  ['2026-12-03.1',['✕ Not interested: clear any lead from your lists with one tap. Find it again under 🙈 Hidden and tap ↩ Show again to bring it back.']],
  ['2026-11-30.8',['💡 New Business ideas tab: 12 ways to work for yourself with your truck, tools and experience, each with fit, startup cost, California license rules and first steps.','🚗 New leads for driving data collection, car testing, drone and humanoid-robot operators, field service, pickup-truck work and game playtests.']],
  ['2026-11-30.7',['🔒 Auto-lock is now 15 minutes, both when you\u2019re not using the app and after you switch away from it.']],
