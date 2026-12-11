@@ -824,6 +824,11 @@ async function writeReceipt(cfg){try{if(!storageOK||!S.leadsUpdated)return;const
   const r=await ghApi(cfg,'PUT',path,body);if(r.ok){dev.last=key;dev.at=Date.now();localStorage.setItem(LS,JSON.stringify(dev))}}catch(e){}}
 async function pullExtras(cfg){
   try{const L=await getJson(cfg,'leads.json');if(L&&L.obj&&Array.isArray(L.obj.leads)){S.leads=L.obj.leads.filter(l=>l&&l.id&&l.title);S.leadsUpdated=L.obj.updated||'';await saveLocal(false);writeReceipt(cfg)}}catch(e){}
+  /* Inbox: applications Claude adds for Michael. Imported into the encrypted vault once, then the plain file is emptied. */
+  try{const ib=await getJson(cfg,'inbox.json');if(ib&&ib.obj&&ib.obj.app==='career-command'&&Array.isArray(ib.obj.apps)&&ib.obj.apps.length){const have=new Set(S.apps.map(a=>a.id)),added=[];
+    for(const a of ib.obj.apps)if(a&&a.id&&a.company&&!have.has(a.id)&&!(S.del||[]).includes(a.id)){const now=new Date().toISOString();S.apps.push(Object.assign({status:'Applied',createdAt:now,updatedAt:now},a));have.add(a.id);added.push(a.company)}
+    if(added.length){await save();try{toast('Added to your applications: '+added.join(', '))}catch(e){}}
+    await ghApi(cfg,'PUT','/contents/inbox.json',{message:'Career HQ: inbox imported',branch:'main',sha:ib.sha,content:b64(enc.encode(JSON.stringify({app:'career-command',kind:'inbox',apps:[]},null,1)))})}}catch(e){}
   if(!S.seeded){try{const sd=await getJson(cfg,'seed.json');if(sd&&sd.obj&&sd.obj.app==='career-command'){const o=sd.obj,have=new Set(S.apps.map(a=>a.id));
     for(const a of o.apps||[])if(a&&a.id&&!have.has(a.id)&&!(S.del||[]).includes(a.id))S.apps.push(a);
     if(o.profile){if(!S.profile.name)S.profile.name=o.profile.name||'';if(!S.profile.since)S.profile.since=o.profile.since||'';if(!S.profile.avatar)S.profile.avatar=o.profile.avatar||''}
@@ -901,8 +906,9 @@ function openAsk(){$('#sheetIn').innerHTML=`<div class="ch"><h2>💬 Ask Claude<
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
 
 /* ================= refresh + auto-update ================= */
-const APP_VERSION='2026-12-07.1';
+const APP_VERSION='2026-12-11.1';
 const WHATS_NEW=[
+ ['2026-12-11.1',['📥 When you tell Claude you applied somewhere, it can now add the application to Career HQ for you. It shows up in Applications the next time the app syncs.']],
  ['2026-12-07.1',['🔎 Every lead now shows where it came from and whether it\u2019s verified: ✅ Verified (on the employer\u2019s own site), ☑️ Known company, or ⚠️ Not verified yet, with a note on what to check.']],
  ['2026-12-03.1',['✕ Not interested: clear any lead from your lists with one tap. Find it again under 🙈 Hidden and tap ↩ Show again to bring it back.']],
  ['2026-11-30.8',['💡 New Business ideas tab: 12 ways to work for yourself with your truck, tools and experience, each with fit, startup cost, California license rules and first steps.','🚗 New leads for driving data collection, car testing, drone and humanoid-robot operators, field service, pickup-truck work and game playtests.']],
