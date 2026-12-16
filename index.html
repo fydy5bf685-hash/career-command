@@ -302,6 +302,23 @@ dl{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:0;font-size:
 <input type="file" id="imgIn" accept="image/*" hidden>
 
 <script>
+/* Start-up watchdog: if the app doesn't reach its sign-in or main screen, show what went wrong and a Repair button.
+   Repair clears only the app's cached files and offline helper, never your saved data. */
+(function(){var errs=[];addEventListener('error',function(e){errs.push((e.message||'Error')+(e.lineno?' (line '+e.lineno+')':''))});
+addEventListener('unhandledrejection',function(e){var r=e.reason;errs.push('Promise: '+(r&&r.message||String(r)))});
+window.cccRepair=function(){var done=function(){try{sessionStorage.clear()}catch(e){}location.replace(location.pathname+'?repair='+Date.now())};
+  var p=[];try{if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}))}catch(e){}
+  try{if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}))}catch(e){}
+  Promise.all(p).then(done,done);setTimeout(done,3000)};
+setTimeout(function(){try{var ok=['setupForm','unlockForm','connectForm'].some(function(id){var f=document.getElementById(id);return f&&!f.hidden});
+  var app=document.getElementById('app');if(ok||(app&&app.classList.contains('on')))return;
+  var l=document.getElementById('lock');if(l)l.style.display='flex';var d=document.createElement('div');d.id='bootFail';
+  d.style.cssText='position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:99;background:#15171a;color:#eee;border:1px solid #333;border-radius:18px;padding:18px;font:15px -apple-system,system-ui,sans-serif;max-width:480px;margin:0 auto';
+  var t=errs.length?errs.slice(0,3).join(' \u00b7 '):'The app didn\u2019t finish starting.';
+  d.innerHTML='<div style="font-weight:700;font-size:17px;margin-bottom:6px">Career HQ didn\u2019t start</div><div style="color:#aaa;margin-bottom:12px">Tap Repair to reload a fresh copy. Your saved data stays on this device.</div><div style="color:#888;font-size:12px;margin-bottom:12px;word-break:break-word"></div><button type="button" style="font:inherit;font-weight:600;padding:11px 20px;border-radius:999px;border:0;background:#16b386;color:#fff">Repair and reload</button>';
+  d.children[2].textContent='Details: '+t;d.querySelector('button').onclick=window.cccRepair;document.body.appendChild(d)}catch(e){}},4000)})();
+</script>
+<script>
 {
 /* ================= basics ================= */
 const $=s=>document.querySelector(s);
@@ -906,8 +923,9 @@ function openAsk(){$('#sheetIn').innerHTML=`<div class="ch"><h2>💬 Ask Claude<
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
 
 /* ================= refresh + auto-update ================= */
-const APP_VERSION='2026-12-11.1';
+const APP_VERSION='2026-12-15.1';
 const WHATS_NEW=[
+ ['2026-12-15.1',['🔧 Fixed: on iPhone, Career HQ could open to a blank sign-in screen after an update. If it ever doesn\u2019t start, it now shows a Repair button that reloads a fresh copy without touching your data.']],
  ['2026-12-11.1',['📥 When you tell Claude you applied somewhere, it can now add the application to Career HQ for you. It shows up in Applications the next time the app syncs.']],
  ['2026-12-07.1',['🔎 Every lead now shows where it came from and whether it\u2019s verified: ✅ Verified (on the employer\u2019s own site), ☑️ Known company, or ⚠️ Not verified yet, with a note on what to check.']],
  ['2026-12-03.1',['✕ Not interested: clear any lead from your lists with one tap. Find it again under 🙈 Hidden and tap ↩ Show again to bring it back.']],
@@ -938,7 +956,7 @@ const sigOf=()=>S?JSON.stringify([S.updated,S.leadsUpdated,S.apps.length,S.leads
 function softRender(){const a=document.activeElement;if(a&&a.closest&&a.closest('#view')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){needRender=true;return}render()}
 document.addEventListener('focusout',()=>{if(needRender){needRender=false;setTimeout(()=>{if(S)softRender()},60)}});
 async function latestVersion(){try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const m=(await r.text()).match(/APP_VERSION='([^']+)'/);return m?m[1]:null}catch(e){return null}}
-async function applyUpdate(){try{if(window.caches){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.update().catch(()=>{})}}catch(e){}location.replace(location.pathname+'?u='+Date.now())}
+async function applyUpdate(){try{if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.update().catch(()=>{})}}catch(e){}location.replace(location.pathname+'?u='+Date.now())}
 async function checkUpdate(manual){const v=await latestVersion();if(!v||v===APP_VERSION)return null;const fresh=pendingVer!==v;pendingVer=v;
   if(!S){if(['#pw','#pw1','#pw2','#ckTok'].some(q=>$(q)&&$(q).value))return v;let t='';try{t=sessionStorage.getItem('ccc.upd')||''}catch(e){}if(t!==v){try{sessionStorage.setItem('ccc.upd',v)}catch(e){}applyUpdate()}return v}
   if(manual||fresh||Date.now()-updSnooze>2*3600e3){$('#upd').hidden=false;if(fresh)render()}return v}
